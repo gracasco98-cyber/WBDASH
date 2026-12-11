@@ -44,7 +44,7 @@ const MP_FLAG: Record<string, string> = {
   IT: "🇮🇹", DE: "🇩🇪", FR: "🇫🇷", ES: "🇪🇸", UK: "🇬🇧", PL: "🇵🇱",
 };
 
-function fmtN(n: number) { return n.toLocaleString("it-IT"); }
+function fmtN(n: number) { return n.toLocaleString("it-IT", { useGrouping: "always" }); }
 
 // ─── Status pill ──────────────────────────────────────────────────────────────
 

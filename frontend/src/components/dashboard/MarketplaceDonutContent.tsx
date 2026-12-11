@@ -238,7 +238,7 @@ export default function MarketplaceDonutContent({
                       <span className="text-zinc-600 ml-1">entrate</span>
                     </div>
                     <div className="text-zinc-500">
-                      {seg.orders.toLocaleString("it-IT")}
+                      {seg.orders.toLocaleString("it-IT", { useGrouping: "always" })}
                       <span className="text-zinc-700 ml-1">ordini</span>
                     </div>
                   </div>

@@ -77,7 +77,7 @@ export default function AdminPage() {
             <div className="bg-bg-base rounded-lg p-3">
               <div className="text-xs text-zinc-500 mb-1">Ordini sincronizzati</div>
               <div className="text-sm text-white tabular-nums">
-                {syncState?.totalSynced?.toLocaleString("it-IT") ?? "0"}
+                {syncState?.totalSynced?.toLocaleString("it-IT", { useGrouping: "always" }) ?? "0"}
               </div>
             </div>
           </div>

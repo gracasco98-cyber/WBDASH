@@ -35,9 +35,9 @@ export interface Explain {
   total: { label: string; amount: number; note?: string };
 }
 
-const fmtInt = (n: number) => n.toLocaleString("it-IT");
+const fmtInt = (n: number) => n.toLocaleString("it-IT", { useGrouping: "always" });
 const pct = (part: number, whole: number) =>
-  whole !== 0 ? `${((part / whole) * 100).toLocaleString("it-IT", { maximumFractionDigits: 1 })}% dell'incasso` : undefined;
+  whole !== 0 ? `${((part / whole) * 100).toLocaleString("it-IT", { useGrouping: "always", maximumFractionDigits: 1 })}% dell'incasso` : undefined;
 
 export function buildIncassoExplain(f: TileFigures): Explain {
   const a = f.amazon, o = f.other;

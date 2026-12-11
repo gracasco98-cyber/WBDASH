@@ -1151,7 +1151,7 @@ export default function ProductsPerformanceTable({
               {unitCogs !== null && <span>COGS/u {fmtEur(unitCogs)}</span>}
               {child.metrics.hasStockData && (
                 <span className={`inline-flex items-center gap-1 ${stockClass}`}>
-                  <TrendingUp size={11} /> FBA stock: {child.metrics.stock.toLocaleString("it-IT")}
+                  <TrendingUp size={11} /> FBA stock: {child.metrics.stock.toLocaleString("it-IT", { useGrouping: "always" })}
                 </span>
               )}
             </span>

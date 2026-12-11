@@ -20,7 +20,7 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function fmt(n?: number | null) { return (n ?? 0).toLocaleString("it-IT"); }
+function fmt(n?: number | null) { return (n ?? 0).toLocaleString("it-IT", { useGrouping: "always" }); }
 
 function timeStr(s: string) {
   return new Date(s).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });

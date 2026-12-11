@@ -5,7 +5,7 @@ import AppHeader from "@/components/layout/AppHeader";
 import GlobalSidebar from "@/components/layout/GlobalSidebar";
 import { api, type Strategy, type StrategyObjective } from "@/lib/api";
 
-const eur = new Intl.NumberFormat("it-IT");
+const eur = new Intl.NumberFormat("it-IT", { useGrouping: "always" });
 const priorityClass = { HIGH: "text-red-300 bg-red-400/10", MEDIUM: "text-amber-300 bg-amber-400/10", LOW: "text-zinc-400 bg-zinc-400/10" };
 
 export default function StrategiePage() {

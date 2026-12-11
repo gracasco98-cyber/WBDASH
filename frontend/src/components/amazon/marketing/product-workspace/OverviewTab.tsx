@@ -70,7 +70,7 @@ export default function OverviewTab({ product, identifier, workspace, imageUrl, 
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       <Kpi label="Vendite · 30 giorni" value={money(sales)} hint={`${units} unità`} icon={TrendingUp}/>
       <Kpi label="Spesa PPC" value={money(spend)} hint={sales ? `TACOS ${(spend / sales * 100).toFixed(1)}%` : "TACOS —"} icon={Rocket}/>
-      <Kpi label="Sessioni" value={sessions ? sessions.toLocaleString("it-IT") : "—"} hint="SP-API Data Kiosk" icon={ArrowUpRight}/>
+      <Kpi label="Sessioni" value={sessions ? sessions.toLocaleString("it-IT", { useGrouping: "always" }) : "—"} hint="SP-API Data Kiosk" icon={ArrowUpRight}/>
       <Kpi label="Conversione" value={conversion === null ? "—" : `${conversion.toFixed(2)}%`} hint="Unità / sessioni" icon={CheckCircle2}/>
     </div>
 
@@ -84,7 +84,7 @@ export default function OverviewTab({ product, identifier, workspace, imageUrl, 
   </div>;
 }
 
-function money(value: number) { return value.toLocaleString("it-IT", { style: "currency", currency: "EUR" }); }
+function money(value: number) { return value.toLocaleString("it-IT", { useGrouping: "always", style: "currency", currency: "EUR" }); }
 function InfoRow({ label, value, mono = false, copy = false, success = false }: { label: string; value: string; mono?: boolean; copy?: boolean; success?: boolean }) { return <div className="border-b border-slate-200 py-4 first:pt-0"><div className="text-xs text-slate-500">{label}</div><div className={`mt-2 flex items-center gap-2 text-sm font-semibold ${success ? "text-emerald-700" : "text-slate-800"} ${mono ? "font-mono tracking-wider" : ""}`}>{success && <span className="h-2 w-2 rounded-full bg-emerald-600"/>}{value}{copy && value !== "—" && <button title="Copia" className="text-slate-400"><Copy size={14}/></button>}</div></div>; }
 function AlertCard({ title, detail, action, onClick }: { title: string; detail: string; action: string; onClick?: () => void }) { return <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-red-50 text-red-500"><AlertOctagon size={18}/></span><div><div className="text-sm font-bold text-slate-900">{title}</div><div className="mt-1 text-xs font-semibold text-red-500">Da verificare</div><p className="mt-2 text-xs leading-relaxed text-slate-600">{detail}</p><button onClick={onClick} className="mt-3 text-xs font-bold text-[#85640b]">{action} →</button></div></div></div>; }
 function Kpi({ label, value, hint, icon: Icon }: { label: string; value: string; hint: string; icon: typeof TrendingUp }) { return <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between text-slate-500"><span className="text-[10px] font-bold uppercase tracking-wider">{label}</span><Icon size={17} className="text-[#95700c]"/></div><div className="mt-3 text-xl font-bold tabular-nums text-slate-900">{value}</div><div className="mt-1 text-[10px] text-slate-500">{hint}</div></div>; }

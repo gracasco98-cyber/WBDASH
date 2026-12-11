@@ -92,7 +92,7 @@ function StickyNote({ order, onDismiss }: { order: LiveOrder; onDismiss: (id: st
             {order.orderName || "Nuovo ordine"}
           </p>
           <p className="text-xl font-bold text-white leading-tight">
-            {order.total.toLocaleString("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: 2 })}
+            {order.total.toLocaleString("it-IT", { useGrouping: "always", style: "currency", currency: "EUR", minimumFractionDigits: 2 })}
           </p>
         </div>
 

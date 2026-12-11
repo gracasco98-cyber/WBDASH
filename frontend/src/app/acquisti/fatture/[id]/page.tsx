@@ -7,7 +7,7 @@ import GlobalSidebar from "@/components/layout/GlobalSidebar";
 import { api } from "@/lib/api";
 import type { SupplierInvoice } from "@/lib/api/supplier-invoices";
 
-const eur = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+const eur = new Intl.NumberFormat("it-IT", { useGrouping: "always", style: "currency", currency: "EUR" });
 const dateFmt = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "short", year: "numeric" });
 
 export default function FatturaDetailPage() {

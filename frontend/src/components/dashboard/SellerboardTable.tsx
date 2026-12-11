@@ -258,12 +258,12 @@ export default function SellerboardCards({
 
               {/* Metric rows */}
               <div className="px-3.5 py-3 space-y-1.5">
-                <MetricRow label="Ordini" value={vals ? vals.orders.toLocaleString("it-IT") : null} />
+                <MetricRow label="Ordini" value={vals ? vals.orders.toLocaleString("it-IT", { useGrouping: "always" }) : null} />
 
                 {(sourceTab === "total" || sourceTab === "amazon") && (
                   <MetricRow
                     label="Unità"
-                    value={vals?.units != null ? vals.units.toLocaleString("it-IT") : null}
+                    value={vals?.units != null ? vals.units.toLocaleString("it-IT", { useGrouping: "always" }) : null}
                   />
                 )}
 
