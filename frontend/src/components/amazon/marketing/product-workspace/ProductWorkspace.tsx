@@ -158,7 +158,7 @@ export default function ProductWorkspace({ productId }: { productId: string }) {
       {error && <div className="mx-5 mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 lg:mx-8"><AlertTriangle size={15} className="mt-0.5 shrink-0"/>{error}</div>}
       <main className="p-4 lg:p-6 xl:p-8">
         {tab === "overview" && (
-          <OverviewTab product={response.product} identifier={response.identifier} imageUrl={currentImage} metrics={response.metrics} traffic={traffic} workspace={response.workspace} onOpen={(next) => setTab(next as Tab)}/>
+          <OverviewTab product={response.product} identifier={response.identifier} marketplace={marketplace} imageUrl={currentImage} metrics={response.metrics} traffic={traffic} workspace={response.workspace} onOpen={(next) => setTab(next as Tab)}/>
         )}
         {tab === "communication" && (
           <CommunicationTab value={state.communication} onChange={(value) => change("communication", value)}/>

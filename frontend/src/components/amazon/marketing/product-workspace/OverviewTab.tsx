@@ -3,10 +3,12 @@ import {
   Image as ImageIcon, Package, Rocket, ShieldAlert, TrendingUp,
 } from "lucide-react";
 import type { MarketingWorkspaceResponse, TrafficMetric, WorkspaceMetric } from "@/lib/api";
+import ProductSalesPace from "./ProductSalesPace";
 
 interface Props {
   product: MarketingWorkspaceResponse["product"];
   identifier: MarketingWorkspaceResponse["identifier"];
+  marketplace: string; // the variant selected in the page, even when it has no ASIN
   workspace: MarketingWorkspaceResponse["workspace"];
   imageUrl: string | null | undefined;
   metrics: WorkspaceMetric[];
@@ -14,7 +16,7 @@ interface Props {
   onOpen: (tab: string) => void;
 }
 
-export default function OverviewTab({ product, identifier, workspace, imageUrl, metrics, traffic, onOpen }: Props) {
+export default function OverviewTab({ product, identifier, marketplace, workspace, imageUrl, metrics, traffic, onOpen }: Props) {
   const recent = metrics.slice(-30);
   const sales = recent.reduce((sum, row) => sum + row.sales, 0);
   const units = recent.reduce((sum, row) => sum + row.units, 0);
@@ -73,6 +75,8 @@ export default function OverviewTab({ product, identifier, workspace, imageUrl, 
       <Kpi label="Sessioni" value={sessions ? sessions.toLocaleString("it-IT") : "—"} hint="SP-API Data Kiosk" icon={ArrowUpRight}/>
       <Kpi label="Conversione" value={conversion === null ? "—" : `${conversion.toFixed(2)}%`} hint="Unità / sessioni" icon={CheckCircle2}/>
     </div>
+
+    <ProductSalesPace productId={product.id} marketplace={marketplace}/>
 
     <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
