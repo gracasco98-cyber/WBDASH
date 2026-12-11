@@ -5,6 +5,8 @@ import { findProductById } from "../../repositories/amazon/product.repo";
 import { findDailyProductMetrics, findMarketingWorkspace, upsertMarketingWorkspace } from "../../repositories/amazon/marketing-workspace.repo";
 import { syncMarketingProduct } from "../marketing-workspace.service";
 import { parseMarketingWorkbook } from "../marketing-workbook-import.service";
+import { findProductHourlySales } from "../../repositories/amazon/product-hourly.repo";
+import { italyDateToUtc } from "../utils/datetime";
 
 export const marketingWorkspaceRouter = Router();
 
@@ -13,6 +15,18 @@ const updateSchema = z.object({
   ped: z.record(z.unknown()).optional(), workbook: z.record(z.unknown()).optional(),
   assets: z.record(z.unknown()).optional(),
 }).strict();
+
+const ITALIAN_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Longest hourly range: two weeks (week vs last week) with room to spare. */
+const MAX_HOURLY_DAYS = 31;
+const hourlySchema = z.object({
+  marketplace: z.string().regex(/^[A-Za-z]{2,3}$/).transform((value) => value.toUpperCase()),
+  from: z.string().regex(ITALIAN_DATE),
+  to: z.string().regex(ITALIAN_DATE),
+}).refine(({ from, to }) => {
+  const days = (Date.parse(to) - Date.parse(from)) / 86_400_000;
+  return days >= 0 && days < MAX_HOURLY_DAYS;
+}, { message: `from must not be after to, and the range must be shorter than ${MAX_HOURLY_DAYS} days` });
 
 function range(req: Request) {
   const to = req.query.to ? new Date(String(req.query.to)) : new Date();
@@ -35,6 +49,28 @@ marketingWorkspaceRouter.get("/marketing/products/:productId/workspace", async (
   } catch (error) {
     console.error("[Marketing Workspace] GET", error);
     res.status(500).json({ error: "Impossibile caricare l'area prodotto" });
+  }
+});
+
+// Hourly Amazon sales of the product in one marketplace, for "today vs yesterday"
+// and "week vs last week". from/to are Italian calendar dates (YYYY-MM-DD).
+marketingWorkspaceRouter.get("/marketing/products/:productId/hourly", async (req: Request, res: Response) => {
+  try {
+    const parsed = hourlySchema.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: "Parametri non validi", details: parsed.error.flatten() });
+    const { marketplace, from, to } = parsed.data;
+    const product = await findProductById(prisma, req.params.productId);
+    if (!product) return res.status(404).json({ error: "Prodotto non trovato" });
+    const asins = [...new Set(product.identifiers
+      .filter((item) => item.channelType === "AMAZON" && item.marketplace === marketplace && item.asin)
+      .map((item) => item.asin as string))];
+    const points = await findProductHourlySales(prisma, {
+      asins, marketplace, from: italyDateToUtc(from), to: italyDateToUtc(to, true),
+    });
+    res.json({ marketplace, asins, from, to, points });
+  } catch (error) {
+    console.error("[Marketing Workspace] GET hourly", error);
+    res.status(500).json({ error: "Impossibile caricare le vendite orarie" });
   }
 });
 
