@@ -293,8 +293,9 @@ describe("PeriodTiles", () => {
     expect(screen.getByRole("button", { name: /7 giorni/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /14 giorni/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /30 giorni/i })).toBeInTheDocument();
-    // Verify component stays usable with placeholders when one channel fails.
-    expect(screen.getAllByText("—")).toHaveLength(70);
+    // Verify component stays usable with placeholders when one channel fails:
+    // 8 per tile (Incasso, units line, Margine, Costi, Ads, Spedizioni, IVA, Payout).
+    expect(screen.getAllByText("—")).toHaveLength(40);
     // Verify error was logged
     await vi.waitFor(() => expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining("[PeriodTiles] Failed to load period tiles:"), expect.any(Error)));
     consoleErrorSpy.mockRestore();
@@ -364,7 +365,7 @@ describe("PeriodTiles", () => {
     await screen.findAllByText(/€/);
 
     await vi.waitFor(() => expect(mockGet).toHaveBeenCalledTimes(10));
-    await vi.waitFor(() => expect(screen.getAllByText(/^-\d/).length).toBeGreaterThan(0));
+    await vi.waitFor(() => expect(screen.getAllByText(/^−\d/).length).toBeGreaterThan(0));
   });
 
   it("fetches each tile's comparison range via getComparePeriod, not the tile's own range", async () => {
@@ -521,8 +522,8 @@ describe("PeriodTiles", () => {
       fireEvent.click(screen.getByRole("button", { name: /mensile/i }));
       await screen.findByRole("button", { name: /proiezione mese/i });
 
-      // 300 vs 200 => +50.0%
-      await vi.waitFor(() => expect(screen.getAllByText("+50.0%").length).toBeGreaterThan(0));
+      // 300 vs 200 => +50,0%
+      await vi.waitFor(() => expect(screen.getAllByText("+50,0%").length).toBeGreaterThan(0));
     });
 
     it("always shows a comparison badge on Oggi vs Ieri in the monthly set, even when compareMode is 'none'", async () => {
@@ -545,9 +546,38 @@ describe("PeriodTiles", () => {
       fireEvent.click(screen.getByRole("button", { name: /mensile/i }));
       await screen.findByRole("button", { name: /mese in corso/i });
 
-      // 150 vs 100 => +50.0%
-      await vi.waitFor(() => expect(screen.getAllByText("+50.0%").length).toBeGreaterThan(0));
+      // 150 vs 100 => +50,0%
+      await vi.waitFor(() => expect(screen.getAllByText("+50,0%").length).toBeGreaterThan(0));
     });
+  });
+
+  it("names each tile with its period and short dates, and titles the detail with both", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date(2026, 8, 10)); // 10 September 2026
+    try {
+      render(<PeriodTiles />);
+      expect(screen.getByRole("button", { name: /^oggi$/i })).toHaveTextContent("Oggi10 set");
+      expect(screen.getByRole("button", { name: /^ieri$/i })).toHaveTextContent("Ieri9 set");
+      expect(screen.getByRole("button", { name: /^7 giorni$/i })).toHaveTextContent("7 giorni4 – 10 set");
+      expect(screen.getByRole("button", { name: /^30 giorni$/i })).toHaveTextContent("30 giorni12 ago – 10 set");
+
+      fireEvent.click(screen.getAllByRole("button", { name: /apri dettaglio/i })[0]);
+      expect(screen.getByRole("dialog", { name: "Dettaglio Oggi · 10 set" })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows no badge when both the period and its comparison sold nothing", async () => {
+    mockCompareMode = "previous_period";
+    const zero = { identifierId: "i1", asin: "", marketplace: "ALL", sku: null, units: 0, sales: 0, promo: 0, refundsAmount: 0, refundsCount: 0, refundPct: 0, adsSpend: 0, realAcos: null, amazonFees: 0, hasRealFees: true, hasRealCogs: true, cogs: 0, stock: 0, hasStockData: true, grossProfit: 0, netProfit: 0, estimatedPayout: 0, margin: 0, roi: 0, avgSellingPrice: 0, bsr: null, vatAmount: 0 } as unknown as ProductPerformanceRow;
+    mockGet.mockResolvedValue({ groups: [{ product: { id: "p1", name: "X", brand: null }, rows: [], aggregate: zero }] });
+    mockAmazonSummary.mockResolvedValue({ totalRevenue: 0, netRevenue: 0, orderCount: 0, unitsSold: 0, refunds: 0, refundCount: 0, adSpend: 0, acos: 0, estimatedPayout: 0, byMarketplace: {} });
+
+    render(<PeriodTiles />);
+    await vi.waitFor(() => expect(mockGet).toHaveBeenCalledTimes(10));
+    await screen.findAllByText(/€/);
+    expect(screen.queryByText(/^[+−]\d/)).not.toBeInTheDocument();
   });
 
   it("resolves the 'last30' tile's range using local-timezone date math, not UTC", async () => {
