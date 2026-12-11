@@ -25,6 +25,7 @@ import {
   MessageCircle, Warehouse, ListChecks, Box, MoreHorizontal, LayoutGrid,
 } from "lucide-react";
 import AppHeader from "@/components/layout/AppHeader";
+import HourlyPaceCard from "@/components/dashboard/HourlyPaceCard";
 import { useMarketplaceFilter } from "@/hooks/useMarketplaceFilter";
 import { useAmazonAccount } from "@/hooks/useAmazonAccount";
 
@@ -532,6 +533,12 @@ export default function DashboardPage() {
                     <div className="hidden sm:block rounded-full border border-bg-border bg-bg-card px-2.5 py-1 text-[10px] text-zinc-500">Dati aggiornati in tempo reale</div>
                   </div>
                   <PeriodTiles />
+                  <HourlyPaceCard
+                    marketplace={marketplace}
+                    isAmazonMp={isAmazonMp}
+                    amazonMpCode={amazonMpCode}
+                    refreshKey={lastRefresh.getTime()}
+                  />
                 </>
               )}
               {productsBlock}
