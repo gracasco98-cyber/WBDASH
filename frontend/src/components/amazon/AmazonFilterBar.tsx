@@ -5,7 +5,7 @@ interface Props {
   marketplace: string;
   onFilterChange: (f: string) => void;
   onMarketplaceChange: (m: string) => void;
-  // Custom date range (optional â€” shown only when filter === "custom")
+  // Custom date range (optional — shown only when filter === "custom")
   from?: string;
   to?: string;
   onFromChange?: (v: string) => void;
@@ -25,16 +25,16 @@ const DATE_FILTERS = [
 const AMAZON_MARKETPLACES = [
   { value: "all", label: "Tutti i marketplace" },
   // EU
-  { value: "IT",  label: "ðŸ‡®ðŸ‡¹ Amazon.it"       },
-  { value: "DE",  label: "ðŸ‡©ðŸ‡ª Amazon.de"       },
-  { value: "FR",  label: "ðŸ‡«ðŸ‡· Amazon.fr"       },
-  { value: "ES",  label: "ðŸ‡ªðŸ‡¸ Amazon.es"       },
-  { value: "PL",  label: "ðŸ‡µðŸ‡± Amazon.pl"       },
-  { value: "UK",  label: "ðŸ‡¬ðŸ‡§ Amazon.co.uk"    },
+  { value: "IT",  label: "🇮🇹 Amazon.it"       },
+  { value: "DE",  label: "🇩🇪 Amazon.de"       },
+  { value: "FR",  label: "🇫🇷 Amazon.fr"       },
+  { value: "ES",  label: "🇪🇸 Amazon.es"       },
+  { value: "PL",  label: "🇵🇱 Amazon.pl"       },
+  { value: "UK",  label: "🇬🇧 Amazon.co.uk"    },
   // NA
-  { value: "US",  label: "ðŸ‡ºðŸ‡¸ Amazon.com"      },
-  { value: "CA",  label: "ðŸ‡¨ðŸ‡¦ Amazon.ca"       },
-  { value: "MX",  label: "ðŸ‡²ðŸ‡½ Amazon.com.mx"   },
+  { value: "US",  label: "🇺🇸 Amazon.com"      },
+  { value: "CA",  label: "🇨🇦 Amazon.ca"       },
+  { value: "MX",  label: "🇲🇽 Amazon.com.mx"   },
 ];
 
 export default function AmazonFilterBar({
@@ -62,7 +62,7 @@ export default function AmazonFilterBar({
         ))}
       </div>
 
-      {/* Custom date inputs â€” only visible when filter === "custom" */}
+      {/* Custom date inputs — only visible when filter === "custom" */}
       {filter === "custom" && onFromChange && onToChange && (
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <input
@@ -72,7 +72,7 @@ export default function AmazonFilterBar({
             onChange={(e) => onFromChange(e.target.value)}
             className="flex-1 sm:flex-none px-2 sm:px-3 py-1.5 text-xs rounded-lg border border-bg-border bg-bg-card text-zinc-300 focus:outline-none focus:border-accent-primary/40"
           />
-          <span className="text-zinc-600 text-xs">â†’</span>
+          <span className="text-zinc-600 text-xs">→</span>
           <input
             type="date"
             value={to}
