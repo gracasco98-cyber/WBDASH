@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, ShoppingCart, ShoppingBag, Wallet, Boxes, Megaphone, LifeBuoy, Shield,
   FileText, ClipboardList, Warehouse, Landmark, CalendarClock, PackageSearch, ReceiptText, Sparkles, LockKeyhole,
-  ChevronDown, LayoutGrid, ClipboardCheck, Target, Rocket,
+  ChevronDown, LayoutGrid, ClipboardCheck, Target, Rocket, Package,
 } from "lucide-react";
 
 interface NavItem {
@@ -52,7 +52,6 @@ const GROUPS: readonly Group[] = [
     key: "marketing", label: "MARKETING", icon: Megaphone,
     items: [
       { href: "/amazon/ppc", label: "Advertising" },
-      { href: "/amazon/marketing", label: "Keyword Positioning" },
       { href: "/amazon/analytics", label: "Intelligence" },
       { href: "/marketing/redcare", label: "Redcare Keyword BI" },
       { href: "/launches", label: "Lanci" },
@@ -99,7 +98,6 @@ const ITEM_ICONS: Record<string, typeof Wallet> = {
   "Condizioni pagamento": ReceiptText,
   "Scadenzario": CalendarClock,
   "Prima Nota": Wallet,
-  "Keyword Positioning": Target,
   "P&L": Sparkles,
   "Pagamenti": Wallet,
   "COGS": ReceiptText,
@@ -173,6 +171,19 @@ export default function GlobalSidebar() {
         >
           <ShoppingCart size={15} className="shrink-0" />
           Ordini
+        </Link>
+
+        {/* Product workspace: a top-level area of its own, not a MARKETING sub-item. */}
+        <Link
+          href="/amazon/marketing"
+          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all border ${
+            pathname.startsWith("/amazon/marketing")
+              ? "bg-accent-primary/12 border-accent-primary/25 text-accent-primary"
+              : "border-transparent text-zinc-400 hover:text-white hover:bg-white/5"
+          }`}
+        >
+          <Package size={15} className="shrink-0" />
+          Prodotti
         </Link>
 
         <Link

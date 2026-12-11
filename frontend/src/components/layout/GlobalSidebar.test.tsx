@@ -73,4 +73,20 @@ describe("GlobalSidebar", () => {
     render(<GlobalSidebar />);
     expect(screen.getByRole("link", { name: /redcare keyword bi/i })).toHaveAttribute("href", "/marketing/redcare");
   });
+
+  it("renders Prodotti as a top-level link to the product workspace", () => {
+    render(<GlobalSidebar />);
+    expect(screen.getByRole("link", { name: "Prodotti" })).toHaveAttribute("href", "/amazon/marketing");
+  });
+
+  it("no longer nests the product workspace under MARKETING as Keyword Positioning", () => {
+    render(<GlobalSidebar />);
+    expect(screen.queryByRole("link", { name: /keyword positioning/i })).not.toBeInTheDocument();
+  });
+
+  it("highlights Prodotti while inside a product workspace page", () => {
+    vi.mocked(usePathname).mockReturnValue("/amazon/marketing/products/abc");
+    render(<GlobalSidebar />);
+    expect(screen.getByRole("link", { name: "Prodotti" }).className).toContain("text-accent-primary");
+  });
 });
