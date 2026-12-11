@@ -76,6 +76,7 @@ vi.mock("@/lib/api", () => ({
       ppcBillingCycle: vi.fn(async () => ({ threshold: 500, cycles: [] })),
     },
     products: vi.fn(async () => ({ products: [] })),
+    channelDaily: vi.fn(async () => ({ totals: {} })),
     productPerformance: {
       get: (params: unknown) => mockProductPerformanceGet(params),
       rename: vi.fn(),
@@ -91,6 +92,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 import HomePage from "./page";
+import { getDateRangeForPreset } from "@/lib/periodUtils";
 
 describe("HomePage — product BI section", () => {
   beforeEach(() => {
@@ -105,18 +107,22 @@ describe("HomePage — product BI section", () => {
     mockUseMarketplaceFilter.mockReturnValue({ marketplace: "all", setMarketplace: vi.fn() });
   });
 
-  it("renders PeriodTiles and ProductsPerformanceTable instead of the old components", async () => {
+  it("renders PeriodTiles and, under them, the products table of the approved mockup", async () => {
     render(<HomePage />);
 
-    // PeriodTiles preset buttons (BUSINESS INTELLIGENCE section, no product selected)
+    // PeriodTiles preset buttons (no product selected)
     expect(await screen.findByRole("button", { name: /oggi/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /ieri/i })).toBeInTheDocument();
 
-    // ProductsPerformanceTable's groupBy control (PRODOTTI section) — renders
-    // unconditionally regardless of which top-nav tab (Tiles/Chart/P&L/Trends)
-    // is active, preserving the prior product-section behavior.
-    expect(screen.getByLabelText(/raggruppa per/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/raggruppa per/i)).toHaveValue("marketplace");
+    // The products panel: titled with the chosen period, grouped by channel
+    // first. The full table (every metric, VAT, renames) lives in the
+    // Prodotti area now, not here.
+    expect(screen.getByRole("heading", { name: /^30 giorni · / })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Canale" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Prodotto" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Paese" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: /raggruppa per/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /insight ai/i })).not.toBeInTheDocument();
   });
 
   it("shows the hourly pace panel under the period tiles, for the selected channel", async () => {
@@ -170,14 +176,23 @@ describe("HomePage — product BI section", () => {
     }
   });
 
-  it("fetches product performance groups for the home page's own PRODOTTI section", async () => {
+  it("fetches product performance for the chosen period and the one it is compared with", async () => {
+    mockProductPerformanceGet.mockClear();
     render(<HomePage />);
-    await screen.findByLabelText(/raggruppa per/i);
+    await screen.findByRole("tab", { name: "Canale" });
 
+    // 30 days against the 30 days right before them (the tiles ask for the
+    // 30 days too, but never for the period before them).
+    const current = getDateRangeForPreset("last30")!;
+    const iso = (offsetFromStart: number) => {
+      const d = new Date(`${current.from}T12:00:00`);
+      d.setDate(d.getDate() + offsetFromStart);
+      return d.toLocaleDateString("sv-SE");
+    };
+    const shared = { marketplace: "all", amazonAccountId: "a1" };
     await vi.waitFor(() => {
-      expect(mockProductPerformanceGet).toHaveBeenCalledWith(
-        expect.objectContaining({ marketplace: "all" })
-      );
+      expect(mockProductPerformanceGet).toHaveBeenCalledWith({ ...shared, ...current });
+      expect(mockProductPerformanceGet).toHaveBeenCalledWith({ ...shared, from: iso(-30), to: iso(-1) });
     });
   });
 
@@ -185,7 +200,7 @@ describe("HomePage — product BI section", () => {
     mockUseMarketplaceFilter.mockReturnValue({ marketplace: "AMAZON_IT", setMarketplace: vi.fn() });
 
     render(<HomePage />);
-    await screen.findByLabelText(/raggruppa per/i);
+    await screen.findByRole("tab", { name: "Canale" });
 
     await vi.waitFor(() => {
       expect(mockProductPerformanceGet).toHaveBeenCalledWith(
