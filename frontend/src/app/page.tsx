@@ -6,8 +6,8 @@ import { getMeta, formatEUR, formatCompact } from "@/lib/marketplaces";
 import SalesTabs from "@/components/dashboard/SalesTabs";
 import ChartsTabs from "@/components/dashboard/ChartsTabs";
 import SyncStatus from "@/components/dashboard/SyncStatus";
-import FilterBar, { isAmazonChannel, amazonChannelCode } from "@/components/dashboard/FilterBar";
-import GlobalPeriodSelector from "@/components/dashboard/GlobalPeriodSelector";
+import { isAmazonChannel, amazonChannelCode } from "@/components/dashboard/FilterBar";
+import OverviewTitleBar from "@/components/dashboard/OverviewTitleBar";
 import PeriodTiles from "@/components/products/PeriodTiles";
 import ProductsPerformanceTable, { GroupBy, RowEntry, buildShopifyMarketplaceRows } from "@/components/products/ProductsPerformanceTable";
 import OrderToastContainer, { LiveOrder } from "@/components/dashboard/OrderToast";
@@ -21,7 +21,7 @@ import { useSSE } from "@/hooks/useSSE";
 import { usePeriodFilter } from "@/hooks/usePeriodFilter";
 import { getDateRangeForPreset } from "@/lib/periodUtils";
 import {
-  RefreshCw, Eye, EyeOff, ChevronDown, RotateCcw, Activity,
+  RefreshCw, Eye, EyeOff, ChevronDown,
   MessageCircle, Warehouse, ListChecks, Box, MoreHorizontal, LayoutGrid,
 } from "lucide-react";
 import AppHeader from "@/components/layout/AppHeader";
@@ -31,9 +31,10 @@ import { useMarketplaceFilter } from "@/hooks/useMarketplaceFilter";
 import { useAmazonAccount } from "@/hooks/useAmazonAccount";
 
 // ─── Section visibility ────────────────────────────────────────────────────────
-type SectionId = "bi_overview" | "charts" | "products";
+// The overview (title, filters, period tiles) is always shown: only the
+// sections below it can be hidden.
+type SectionId = "charts" | "products";
 const SECTION_DEFAULTS: Record<SectionId, boolean> = {
-  bi_overview: true,
   charts:      true,
   products:    true,
 };
@@ -43,7 +44,12 @@ function loadSections(): Record<SectionId, boolean> {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...SECTION_DEFAULTS };
-    return { ...SECTION_DEFAULTS, ...JSON.parse(raw) };
+    const saved: Record<string, unknown> = JSON.parse(raw);
+    // Only known sections: an old saved "bi_overview" must not linger.
+    return {
+      charts:   typeof saved.charts === "boolean" ? saved.charts : SECTION_DEFAULTS.charts,
+      products: typeof saved.products === "boolean" ? saved.products : SECTION_DEFAULTS.products,
+    };
   } catch { return { ...SECTION_DEFAULTS }; }
 }
 function saveSections(s: Record<SectionId, boolean>) {
@@ -143,7 +149,7 @@ export default function DashboardPage() {
   const hourly = useHourlyPace({
     marketplace, isAmazonMp, amazonMpCode,
     refreshKey: lastRefresh.getTime(),
-    isEnabled: activeView === "tiles" && !selectedProduct && sections.bi_overview,
+    isEnabled: activeView === "tiles" && !selectedProduct,
   });
 
   // ── Products performance (BUSINESS INTELLIGENCE / PRODOTTI sections) ──────
@@ -460,43 +466,14 @@ export default function DashboardPage() {
 
         <StuckOrdersBanner />
 
-        {/* ── Filter Bar ─────────────────────────────────────────────────────── */}
-        <section className="rounded-2xl border border-bg-border bg-bg-card shadow-sm">
-          <div className="hidden md:flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-bg-border/70">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent-primary/10 text-accent-primary">
-                <Activity size={16} />
-              </span>
-              <div>
-                <h1 className="text-sm font-semibold text-zinc-100">Panoramica vendite</h1>
-                <p className="text-[11px] text-zinc-500">Monitora ricavi, marginalità e prodotti in un unico spazio</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-[10px] text-zinc-500">
-              <span className={`h-1.5 w-1.5 rounded-full ${loading ? "bg-accent-amber animate-pulse" : "bg-accent-primary"}`} />
-              {loading ? "Aggiornamento in corso" : `Aggiornato alle ${clockTime ? lastRefresh.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "--:--"}`}
-            </div>
-          </div>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 px-2 py-2 md:px-4 md:py-3 bg-bg-hover/35 rounded-b-2xl">
-            <FilterBar
-              marketplace={marketplace} setMarketplace={setMarketplace}
-              status={status} setStatus={setStatus}
-              selectedProduct={selectedProduct}
-              onSelectProduct={setSelectedProduct}
-            />
-            <div className="ml-auto w-full sm:w-auto flex items-center gap-2">
-              {(marketplace !== "all" || status !== "all") && (
-                <button
-                  onClick={() => { setMarketplace("all"); setStatus("all"); }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-bg-border bg-bg-card px-2.5 py-2 text-[11px] font-medium text-zinc-500 hover:text-accent-primary hover:border-accent-primary/40 transition-colors"
-                >
-                  <RotateCcw size={12} /> Azzera filtri
-                </button>
-              )}
-              <GlobalPeriodSelector />
-            </div>
-          </div>
-        </section>
+        {/* ── Title and filters: one heading for the whole overview ───────── */}
+        <OverviewTitleBar
+          now={clockTime}
+          marketplace={marketplace} setMarketplace={setMarketplace}
+          status={status} setStatus={setStatus}
+          selectedProduct={selectedProduct}
+          onSelectProduct={setSelectedProduct}
+        />
 
         {/* ── Context banner (active filter) ──────────────────────────────────── */}
         {filterLabel && (
@@ -519,31 +496,14 @@ export default function DashboardPage() {
         {/* TILES: BI tiles + product table concatenated into a single Sellerboard-style panel */}
         {activeView === "tiles" && (
           selectedProduct ? (
-            <>
-              <SectionBar label="Business Intelligence" visible={sections.bi_overview} onToggle={() => toggleSection("bi_overview")} />
-              {sections.bi_overview && (
-                <ProductBIOverview
-                  product={selectedProduct}
-                  onClear={() => setSelectedProduct(null)}
-                />
-              )}
-            </>
+            <ProductBIOverview
+              product={selectedProduct}
+              onClear={() => setSelectedProduct(null)}
+            />
           ) : (
             <div className="space-y-2">
-              <SectionBar label="Business Intelligence" visible={sections.bi_overview} onToggle={() => toggleSection("bi_overview")} />
-              {sections.bi_overview && (
-                <>
-                  <div className="flex items-end justify-between gap-4 px-1 pb-1">
-                    <div>
-                      <h1 className="text-sm font-semibold tracking-tight text-zinc-100">Confronto periodi</h1>
-                      <p className="mt-0.5 text-[10px] text-zinc-500">Performance commerciale e marginalità a colpo d’occhio</p>
-                    </div>
-                    <div className="hidden sm:block rounded-full border border-bg-border bg-bg-card px-2.5 py-1 text-[10px] text-zinc-500">Dati aggiornati in tempo reale</div>
-                  </div>
-                  <PeriodTiles hourly={hourly} />
-                  <HourlyPaceCard hourly={hourly} />
-                </>
-              )}
+              <PeriodTiles hourly={hourly} />
+              <HourlyPaceCard hourly={hourly} />
               {productsBlock}
             </div>
           )
@@ -692,7 +652,7 @@ export default function DashboardPage() {
             .filter(id => !sections[id])
             .map(id => {
               const labels: Record<SectionId, string> = {
-                bi_overview: "BI Overview", charts: "Grafici", products: "Prodotti",
+                charts: "Grafici", products: "Prodotti",
               };
               return (
                 <button
