@@ -704,6 +704,19 @@ function buildRowsByCountry(
   });
 }
 
+/** The table's rows for one grouping: Amazon from the product groups, the
+ *  other channels from their pre-built rows. Also used by the home table. */
+export function buildPerformanceRows(
+  groupBy: GroupBy,
+  groups: ProductPerformanceGroup[],
+  shopifyRows: RowEntry[],
+): RowEntry[] {
+  if (groupBy === "product") return [...buildRowsByProduct(groups), ...shopifyRows];
+  if (groupBy === "brand") return buildRowsByBrand(groups);
+  if (groupBy === "paese") return buildRowsByCountry(buildRowsByMarketplace(groups), shopifyRows);
+  return [...buildRowsByMarketplace(groups), ...shopifyRows];
+}
+
 function csvField(value: string): string {
   return `"${value.replace(/"/g, '""')}"`;
 }
@@ -837,20 +850,7 @@ export default function ProductsPerformanceTable({
     });
   };
 
-  const rows =
-    groupBy === "product"
-      ? [...buildRowsByProduct(groups), ...(shopifyMarketplaceRows ?? [])]
-      : groupBy === "brand"
-        ? buildRowsByBrand(groups)
-        : groupBy === "paese"
-          ? buildRowsByCountry(
-              buildRowsByMarketplace(groups),
-              shopifyMarketplaceRows ?? [],
-            )
-          : [
-              ...buildRowsByMarketplace(groups),
-              ...(shopifyMarketplaceRows ?? []),
-            ];
+  const rows = buildPerformanceRows(groupBy, groups, shopifyMarketplaceRows ?? []);
 
   const effectiveHiddenColumns =
     tableLayout === "summary"
