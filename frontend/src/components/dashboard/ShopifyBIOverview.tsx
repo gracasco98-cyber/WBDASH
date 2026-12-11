@@ -5,7 +5,7 @@ import { api, ShopifyOverview, ShopifyPeriodStats, AmazonOverview, AmazonPeriodS
 import { getMeta } from "@/lib/marketplaces";
 import { fmtEur } from "@/lib/fmt";
 
-// â”€â”€â”€ Marketplace tab config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Marketplace tab config ───────────────────────────────────────────────────
 const MP_FLAG: Record<string, string> = {
   REDCARE_IT:     "it",
   REDCARE_DE:     "de",
@@ -29,13 +29,13 @@ const SHOPIFY_TAB_ORDER = [
 
 const AMAZON_TABS = [
   { value: "all", label: "Tutti EU" },
-  { value: "IT",  label: "ðŸ‡®ðŸ‡¹ IT" },
-  { value: "DE",  label: "ðŸ‡©ðŸ‡ª DE" },
-  { value: "FR",  label: "ðŸ‡«ðŸ‡· FR" },
-  { value: "ES",  label: "ðŸ‡ªðŸ‡¸ ES" },
+  { value: "IT",  label: "🇮🇹 IT" },
+  { value: "DE",  label: "🇩🇪 DE" },
+  { value: "FR",  label: "🇫🇷 FR" },
+  { value: "ES",  label: "🇪🇸 ES" },
 ];
 
-// â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 function FlagImg({ code }: { code: string }) {
   if (!code) return null;
   return (
@@ -49,7 +49,7 @@ function FlagImg({ code }: { code: string }) {
 }
 
 function PctBadge({ pct }: { pct: number | null }) {
-  if (pct === null) return <span className="text-zinc-700 text-[10px]">â€”</span>;
+  if (pct === null) return <span className="text-zinc-700 text-[10px]">—</span>;
   const pos = pct > 0;
   const neg = pct < 0;
   const Icon = pos ? TrendingUp : neg ? TrendingDown : Minus;
@@ -80,7 +80,7 @@ function mergedPct(
   return (aContrib + bContrib) / total;
 }
 
-// â”€â”€â”€ Row type â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Row type ─────────────────────────────────────────────────────────────────
 interface Row {
   key:    string;
   label:  string;
@@ -91,7 +91,7 @@ interface Row {
   separator?: boolean; // thin line above this row
 }
 
-// â”€â”€â”€ Period column â€” unified renderer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Period column — unified renderer ────────────────────────────────────────
 interface ColProps {
   label:       string;
   sub?:        string;
@@ -155,7 +155,7 @@ function PeriodCol({ label, sub, rows, pctChange, loading, accent, isForecast, o
         </div>
       </div>
 
-      {/* â”€â”€ Hero number (total gross) â€” only when in "Totale" view â”€â”€ */}
+      {/* ── Hero number (total gross) — only when in "Totale" view ── */}
       {showHero && (
         <div className="px-3.5 py-3 border-b border-bg-border bg-emerald-500/[0.04]">
           <div className="text-[9px] text-zinc-500 uppercase tracking-widest mb-1">
@@ -187,7 +187,7 @@ function PeriodCol({ label, sub, rows, pctChange, loading, accent, isForecast, o
               <SkeletonCell />
             ) : (
               <span className={`text-xs sm:text-sm tabular-nums text-right ${row.color} ${row.bold ? "font-semibold" : "font-medium"}`}>
-                {row.value ?? "â€”"}
+                {row.value ?? "—"}
               </span>
             )}
           </div>
@@ -197,7 +197,7 @@ function PeriodCol({ label, sub, rows, pctChange, loading, accent, isForecast, o
   );
 }
 
-// â”€â”€â”€ Row builders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Row builders ─────────────────────────────────────────────────────────────
 
 function shopifyRows(data: ShopifyPeriodStats | null): Row[] {
   return [
@@ -218,13 +218,13 @@ function shopifyRows(data: ShopifyPeriodStats | null): Row[] {
     },
     {
       key: "refunds", label: "Resi / Rimborsi",
-      value: data ? (data.refunds > 0 ? `âˆ’${fmtEur(data.refunds)}` : "â€”") : null,
+      value: data ? (data.refunds > 0 ? `−${fmtEur(data.refunds)}` : "—") : null,
       color: data && data.refunds > 0 ? "text-amber-400" : "text-zinc-600",
       small: true,
     },
     {
       key: "adSpend", label: "Marketplace Ads",
-      value: data ? (data.adSpend > 0 ? fmtEur(data.adSpend) : "â€”") : null,
+      value: data ? (data.adSpend > 0 ? fmtEur(data.adSpend) : "—") : null,
       color: data && data.adSpend > 0 ? "text-purple-400" : "text-zinc-600",
       small: true,
     },
@@ -261,13 +261,13 @@ function amazonRows(data: AmazonPeriodStats | null): Row[] {
       color: "text-zinc-300",
     },
     {
-      key: "units", label: "UnitÃ  vendute",
+      key: "units", label: "Unità vendute",
       value: data ? String(data.unitsSold) : null,
       color: "text-zinc-400", small: true,
     },
     {
       key: "adSpend", label: "Ad Spend PPC",
-      value: data ? (data.adSpend > 0 ? fmtEur(data.adSpend) : "â€”") : null,
+      value: data ? (data.adSpend > 0 ? fmtEur(data.adSpend) : "—") : null,
       color: data && data.adSpend > 0 ? "text-purple-400" : "text-zinc-600",
       small: true,
     },
@@ -316,13 +316,13 @@ function totalRows(s: ShopifyPeriodStats | null, a: AmazonPeriodStats | null): R
     },
     {
       key: "adSpend", label: "Marketplace Ads",
-      value: (s || a) ? (totalAdSpend > 0 ? fmtEur(totalAdSpend) : "â€”") : null,
+      value: (s || a) ? (totalAdSpend > 0 ? fmtEur(totalAdSpend) : "—") : null,
       color: totalAdSpend > 0 ? "text-purple-400" : "text-zinc-600",
       small: true,
     },
     {
       key: "refunds", label: "Rimborsi (Shopify)",
-      value: s ? (s.refunds > 0 ? `âˆ’${fmtEur(s.refunds)}` : "â€”") : null,
+      value: s ? (s.refunds > 0 ? `−${fmtEur(s.refunds)}` : "—") : null,
       color: s && s.refunds > 0 ? "text-amber-400" : "text-zinc-600",
       small: true,
     },
@@ -339,7 +339,7 @@ function totalRows(s: ShopifyPeriodStats | null, a: AmazonPeriodStats | null): R
   ];
 }
 
-// â”€â”€â”€ Props â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Props ────────────────────────────────────────────────────────────────────
 interface Props {
   activeMarketplaces?: string[];
   onPeriodSelect?: (filter: string) => void;
@@ -352,9 +352,9 @@ interface Props {
 
 type SourceTab = "total" | "shopify" | "amazon";
 
-// â”€â”€â”€ Main component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Main component ───────────────────────────────────────────────────────────
 export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, activePeriod, includeAmazon = false, onMarketplaceSelect }: Props) {
-  // Source view â€” only relevant when includeAmazon
+  // Source view — only relevant when includeAmazon
   const [sourceTab, setSourceTab] = useState<SourceTab>("total");
 
   // Shopify marketplace sub-filter
@@ -425,10 +425,10 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
 
   // Section title
   const titleLabel = !includeAmazon
-    ? "Business Intelligence â€” Shopify"
-    : sourceTab === "total"   ? "Business Intelligence â€” Totale (Shopify + Amazon)"
-    : sourceTab === "shopify" ? "Business Intelligence â€” Shopify"
-    :                           "Business Intelligence â€” Amazon";
+    ? "Business Intelligence — Shopify"
+    : sourceTab === "total"   ? "Business Intelligence — Totale (Shopify + Amazon)"
+    : sourceTab === "shopify" ? "Business Intelligence — Shopify"
+    :                           "Business Intelligence — Amazon";
 
   const selectedMeta = selectedMp === "all"
     ? { label: includeAmazon && sourceTab === "total" ? "Tutti i canali" : "Tutti i canali", color: "#6366f1" }
@@ -453,7 +453,7 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
   return (
     <div className="rounded-xl border border-bg-border bg-bg-card overflow-hidden">
 
-      {/* â”€â”€ Section header â”€â”€ */}
+      {/* ── Section header ── */}
       <div className="px-4 py-3 border-b border-bg-border flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <span
@@ -463,7 +463,7 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
           <p className="text-[10px] text-zinc-500">
             5 periodi a confronto
             {sourceTab !== "amazon" && shopifyData && (
-              <> Â· giorno {shopifyData.meta.daysElapsed}/{shopifyData.meta.daysInMonth}</>
+              <> · giorno {shopifyData.meta.daysElapsed}/{shopifyData.meta.daysInMonth}</>
             )}
           </p>
         </div>
@@ -484,14 +484,14 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
         </div>
       </div>
 
-      {/* â”€â”€ Source toggle (only when includeAmazon) â”€â”€ */}
+      {/* ── Source toggle (only when includeAmazon) ── */}
       {includeAmazon && (
         <div className="flex items-center gap-1 px-4 py-2.5 border-b border-bg-border overflow-x-auto scrollbar-hide">
           {(["total", "shopify", "amazon"] as SourceTab[]).map(tab => {
             const tabLabel =
-              tab === "total"   ? "ðŸŒ Totale" :
-              tab === "shopify" ? "ðŸ›’ Shopify" :
-                                  "ðŸ“¦ Amazon";
+              tab === "total"   ? "🌐 Totale" :
+              tab === "shopify" ? "🛒 Shopify" :
+                                  "📦 Amazon";
             const tabColor =
               tab === "total"   ? "#6366f1" :
               tab === "shopify" ? "#6ee7b7" :
@@ -532,7 +532,7 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
                         }`}
                         style={isActive ? { background: meta.color + "22", borderColor: meta.color + "55", color: meta.color } : {}}
                       >
-                        {mp === "all" ? <span className="text-xs">ðŸŒ</span>
+                        {mp === "all" ? <span className="text-xs">🌐</span>
                           : flag ? <FlagImg code={flag} />
                           : <span className="w-2 h-2 rounded-full inline-block shrink-0" style={{ background: meta.color }} />}
                         {meta.label}
@@ -561,7 +561,7 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
         </div>
       )}
 
-      {/* â”€â”€ Marketplace tabs (non-Amazon mode only) â”€â”€ */}
+      {/* ── Marketplace tabs (non-Amazon mode only) ── */}
       {!includeAmazon && (
         <div className="flex gap-1 overflow-x-auto px-4 py-2.5 border-b border-bg-border scrollbar-hide">
           {shopifyTabs.map(mp => {
@@ -580,7 +580,7 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
                 style={isActive ? { background: meta.color + "22", borderColor: meta.color + "55", color: meta.color } : {}}
               >
                 {mp === "all" ? (
-                  <span className="text-xs leading-none">ðŸŒ</span>
+                  <span className="text-xs leading-none">🌐</span>
                 ) : flag ? (
                   <FlagImg code={flag} />
                 ) : (
@@ -593,7 +593,7 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
         </div>
       )}
 
-      {/* â”€â”€ 5 period cards â”€â”€ */}
+      {/* ── 5 period cards ── */}
       <div className="p-4">
         {/* Mobile: horizontal scroll carousel */}
         <div className="sm:hidden -mx-4 px-4">
@@ -715,10 +715,10 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
           })}
         </div>
 
-        {/* â”€â”€ Summary bar â”€â”€ */}
+        {/* ── Summary bar ── */}
         {!loading && (shopifyData || amazonData) && (
           <div className="mt-3 pt-3 border-t border-bg-border/50 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[10px]">
-            {/* Total view â€” show cross-channel aggregates */}
+            {/* Total view — show cross-channel aggregates */}
             {includeAmazon && sourceTab === "total" ? (
               <>
                 <span className="text-zinc-600">
@@ -756,7 +756,7 @@ export default function ShopifyBIOverview({ activeMarketplaces, onPeriodSelect, 
                     <span className="text-emerald-400/80 font-medium tabular-nums">
                       {((shopifyData.mtd.grossRevenue / totalMtdGross) * 100).toFixed(0)}%
                     </span>
-                    {" Â· "}Amazon{" "}
+                    {" · "}Amazon{" "}
                     <span className="text-amber-400/80 font-medium tabular-nums">
                       {((amazonData.mtd.grossRevenue / totalMtdGross) * 100).toFixed(0)}%
                     </span>

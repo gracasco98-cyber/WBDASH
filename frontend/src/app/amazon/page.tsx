@@ -381,8 +381,8 @@ function SettlementWidget({ dashData, loading }: { dashData: AmazonDashboardResp
               <div className="text-[9px] text-zinc-600">in attesa</div>
             </div>
             <div className="px-4 text-center">
-              <div className="text-[9px] text-red-500/80 uppercase tracking-widest mb-0.5">âˆ’ Fee stimate</div>
-              <div className="font-bold text-red-400/80 tabular-nums">âˆ’{fmtEur(inFlight.totalEstFees)}</div>
+              <div className="text-[9px] text-red-500/80 uppercase tracking-widest mb-0.5">− Fee stimate</div>
+              <div className="font-bold text-red-400/80 tabular-nums">−{fmtEur(inFlight.totalEstFees)}</div>
               <div className="text-[9px] text-zinc-600">Amazon trattiene</div>
             </div>
             <div className="px-4 text-center">
@@ -476,7 +476,7 @@ function SettlementWidget({ dashData, loading }: { dashData: AmazonDashboardResp
                         <div className="border-t border-bg-border/40 pt-1.5 mt-1.5 flex items-center gap-2 text-[10px]">
                           <div className="w-28 text-zinc-500 font-semibold shrink-0">Totale fee detratte</div>
                           <div className="flex-1" />
-                          <div className="w-20 text-right font-bold text-red-400/80 tabular-nums">âˆ’{fmtEur(totalFees)}</div>
+                          <div className="w-20 text-right font-bold text-red-400/80 tabular-nums">−{fmtEur(totalFees)}</div>
                         </div>
                         <div className="flex items-center gap-2 text-[10px]">
                           <div className="w-28 text-emerald-400 font-bold shrink-0">= Netto atteso</div>
@@ -529,7 +529,7 @@ function SettlementWidget({ dashData, loading }: { dashData: AmazonDashboardResp
                 </div>
                 <div>
                   <div className="text-[9px] text-red-500/80 mb-0.5">Fee totali Amazon</div>
-                  <div className="font-bold text-red-400/80 tabular-nums">âˆ’{fmtEur(accountSummary.historicalAmazonTake)}</div>
+                  <div className="font-bold text-red-400/80 tabular-nums">−{fmtEur(accountSummary.historicalAmazonTake)}</div>
                   <div className="text-[9px] text-zinc-700">
                     {accountSummary.historicalGross > 0
                       ? `${(100 - accountSummary.avgPayoutPct).toFixed(1)}% del lordo`

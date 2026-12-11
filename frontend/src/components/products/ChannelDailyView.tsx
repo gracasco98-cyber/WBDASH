@@ -153,7 +153,7 @@ export default function ChannelDailyView({ initialFilter = "last30" }: Props) {
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            UnitÃ 
+            Unità
           </button>
           <button
             onClick={() => setMetric("netRevenue")}
@@ -182,7 +182,7 @@ export default function ChannelDailyView({ initialFilter = "last30" }: Props) {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[
           { label: "Fatturato totale", value: fmtEur(grandTotal), icon: <TrendingUp size={14} />, color: "text-green-400" },
-          { label: "UnitÃ  vendute", value: fmtNum(grandUnits), icon: <Package size={14} />, color: "text-purple-400" },
+          { label: "Unità vendute", value: fmtNum(grandUnits), icon: <Package size={14} />, color: "text-purple-400" },
           { label: "Ordini", value: fmtNum(grandOrders), icon: <ShoppingBag size={14} />, color: "text-blue-400" },
           { label: "Marketplace Ads", value: fmtEur(grandAdSpend), icon: <RotateCcw size={14} />, color: "text-purple-400" },
           { label: "IVA vendite", value: fmtEur(grandVat), icon: <TrendingUp size={14} />, color: "text-amber-400" },
@@ -226,7 +226,7 @@ export default function ChannelDailyView({ initialFilter = "last30" }: Props) {
       <div className="rounded-xl border border-bg-border bg-bg-card p-3 sm:p-5">
         <div className="flex items-center justify-between mb-3 sm:mb-4">
           <p className="text-xs sm:text-sm font-medium text-zinc-300">
-            {metric === "grossRevenue" ? "Fatturato giornaliero per canale" : metric === "unitsSold" ? "UnitÃ  vendute per canale" : metric === "adSpend" ? "Spesa Ads giornaliera per canale" : "Netto giornaliero dopo Ads"}
+            {metric === "grossRevenue" ? "Fatturato giornaliero per canale" : metric === "unitsSold" ? "Unità vendute per canale" : metric === "adSpend" ? "Spesa Ads giornaliera per canale" : "Netto giornaliero dopo Ads"}
           </p>
           <span className="text-xs text-zinc-500">{data.dates.length} giorni</span>
         </div>
@@ -294,7 +294,7 @@ export default function ChannelDailyView({ initialFilter = "last30" }: Props) {
             <thead className="bg-bg-base/40 border-b border-bg-border">
               <tr>
                 <th className="px-5 py-3 text-left text-xs font-medium text-zinc-400 uppercase tracking-wide">Canale</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-zinc-400 uppercase tracking-wide">UnitÃ </th>
+                <th className="px-4 py-3 text-right text-xs font-medium text-zinc-400 uppercase tracking-wide">Unità</th>
                 <th className="px-4 py-3 text-right text-xs font-medium text-zinc-400 uppercase tracking-wide">Ordini</th>
                 <th className="px-4 py-3 text-right text-xs font-medium text-zinc-400 uppercase tracking-wide">Fatturato</th>
                 <th className="px-4 py-3 text-right text-xs font-medium text-zinc-400 uppercase tracking-wide">Netto</th>
@@ -379,7 +379,7 @@ export default function ChannelDailyView({ initialFilter = "last30" }: Props) {
       <div className="rounded-xl border border-bg-border bg-bg-card overflow-hidden">
         <div className="px-5 py-3 border-b border-bg-border flex items-center justify-between">
           <p className="text-sm font-medium text-zinc-300">Dettaglio giornaliero per canale (fatturato)</p>
-          <span className="text-xs text-zinc-500">{pivotDates.length} giorni piÃ¹ recenti</span>
+          <span className="text-xs text-zinc-500">{pivotDates.length} giorni più recenti</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -417,7 +417,7 @@ export default function ChannelDailyView({ initialFilter = "last30" }: Props) {
                       return (
                         <td key={mp} className="px-4 py-2 text-right font-mono tabular-nums">
                           <span className={val > 0 ? "text-white" : "text-zinc-700"}>
-                            {val > 0 ? fmtEurCompact(val) : "â€”"}
+                            {val > 0 ? fmtEurCompact(val) : "—"}
                           </span>
                         </td>
                       );

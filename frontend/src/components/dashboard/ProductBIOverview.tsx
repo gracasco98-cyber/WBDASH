@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { TrendingUp, TrendingDown, Minus, SplitSquareHorizontal, Layers, Package, ShoppingBag, RefreshCw } from "lucide-react";
 import { fmtEur, fmtNum } from "@/lib/fmt";
 
-// â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface SelectedProduct {
   id: string;
@@ -45,7 +45,7 @@ interface Props {
   onClear?: () => void;
 }
 
-// â”€â”€â”€ Badge helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Badge helpers ────────────────────────────────────────────────────────────
 
 function PctBadge({ pct }: { pct: number | null }) {
   if (pct === null) return null;
@@ -65,7 +65,7 @@ function Sk() {
   return <div className="h-3.5 w-16 bg-zinc-800 rounded animate-pulse" />;
 }
 
-// â”€â”€â”€ Period column â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Period column ────────────────────────────────────────────────────────────
 
 function PeriodCol({
   label, data, loading, isForecast, accent, hasShopify, hasAmazon,
@@ -92,13 +92,13 @@ function PeriodCol({
     rows.push({ label: "Lordo", value: data ? fmtEur(data.grossRevenue) : null, color: "text-white", bold: true });
   }
 
-  rows.push({ label: "Ordini / UnitÃ ", value: data ? `${data.orderCount} / ${fmtNum(data.unitsSold)}` : null, color: "text-zinc-300" });
+  rows.push({ label: "Ordini / Unità", value: data ? `${data.orderCount} / ${fmtNum(data.unitsSold)}` : null, color: "text-zinc-300" });
 
   if (hasAmazon && data && data.adSpend > 0) {
-    rows.push({ label: "Ad Spend", value: data ? `âˆ’${fmtEur(data.adSpend)}` : null, color: "text-red-400/80", small: true });
+    rows.push({ label: "Ad Spend", value: data ? `−${fmtEur(data.adSpend)}` : null, color: "text-red-400/80", small: true });
   }
   if (data && data.refunds > 0) {
-    rows.push({ label: "Rimborsi", value: data ? `âˆ’${fmtEur(data.refunds)}` : null, color: "text-orange-400/80", small: true });
+    rows.push({ label: "Rimborsi", value: data ? `−${fmtEur(data.refunds)}` : null, color: "text-orange-400/80", small: true });
   }
   rows.push({ label: "Netto stimato", value: data ? fmtEur(data.netRevenue) : null, color: "text-blue-400", bold: true, sep: true });
 
@@ -127,7 +127,7 @@ function PeriodCol({
             <span className={`${r.small ? "text-[10px] text-zinc-600" : "text-xs text-zinc-500"} shrink-0`}>{r.label}</span>
             {loading ? <Sk /> : (
               <span className={`${r.small ? "text-xs" : "text-sm"} font-${r.bold ? "semibold" : "medium"} tabular-nums ${r.color} text-right`}>
-                {r.value ?? "â€”"}
+                {r.value ?? "—"}
               </span>
             )}
           </div>
@@ -137,7 +137,7 @@ function PeriodCol({
   );
 }
 
-// â”€â”€â”€ Marketplace split table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Marketplace split table ──────────────────────────────────────────────────
 
 function SplitTable({ byMarketplace }: { byMarketplace: ProductOverview["byMarketplace"] }) {
   if (!byMarketplace) return null;
@@ -151,7 +151,7 @@ function SplitTable({ byMarketplace }: { byMarketplace: ProductOverview["byMarke
           <tr className="border-b border-bg-border/50">
             <th className="text-left px-3 py-2 text-zinc-600 font-medium uppercase text-[9px] tracking-widest">Canale</th>
             <th className="text-right px-3 py-2 text-zinc-600 font-medium uppercase text-[9px] tracking-widest">MTD Lordo</th>
-            <th className="text-right px-3 py-2 text-zinc-600 font-medium uppercase text-[9px] tracking-widest">MTD UnitÃ </th>
+            <th className="text-right px-3 py-2 text-zinc-600 font-medium uppercase text-[9px] tracking-widest">MTD Unità</th>
             <th className="text-right px-3 py-2 text-zinc-600 font-medium uppercase text-[9px] tracking-widest">MTD Ordini</th>
             <th className="text-right px-3 py-2 text-zinc-600 font-medium uppercase text-[9px] tracking-widest hidden sm:table-cell">Mese scorso</th>
           </tr>
@@ -186,7 +186,7 @@ function SplitTable({ byMarketplace }: { byMarketplace: ProductOverview["byMarke
   );
 }
 
-// â”€â”€â”€ Main component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Main component ───────────────────────────────────────────────────────────
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
@@ -241,7 +241,7 @@ export default function ProductBIOverview({ product, onClear }: Props) {
 
   return (
     <div className="bg-bg-card border border-bg-border rounded-xl overflow-hidden">
-      {/* â”€â”€ Header â”€â”€ */}
+      {/* ── Header ── */}
       <div className="flex items-center justify-between gap-3 px-3 sm:px-4 py-3 border-b border-bg-border">
         <div className="flex items-center gap-2 min-w-0">
           <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
@@ -255,7 +255,7 @@ export default function ProductBIOverview({ product, onClear }: Props) {
             <div className="text-xs font-semibold text-white truncate">{product.title}</div>
             <div className="text-[10px] text-zinc-600 mt-0.5 flex items-center gap-1.5">
               {product.asin && <span className="font-mono">{product.asin}</span>}
-              {product.asin && product.shopifyProductId && <span>Â·</span>}
+              {product.asin && product.shopifyProductId && <span>·</span>}
               {product.shopifyProductId && <span>Shopify</span>}
             </div>
           </div>
@@ -291,7 +291,7 @@ export default function ProductBIOverview({ product, onClear }: Props) {
               className="p-1.5 rounded-lg border border-bg-border text-zinc-600 hover:text-red-400 transition-colors"
               title="Rimuovi prodotto"
             >
-              Ã—
+              ×
             </button>
           )}
         </div>
@@ -303,7 +303,7 @@ export default function ProductBIOverview({ product, onClear }: Props) {
         </div>
       )}
 
-      {/* â”€â”€ 5-period grid â€” horizontal scroll on mobile â”€â”€ */}
+      {/* ── 5-period grid — horizontal scroll on mobile ── */}
       <div className="p-3 sm:p-4">
         <div className="overflow-x-auto scrollbar-hide -mx-3 sm:mx-0 px-3 sm:px-0">
           <div className="flex gap-2 sm:gap-3 pb-1 sm:pb-0 sm:grid sm:grid-cols-5">
@@ -322,7 +322,7 @@ export default function ProductBIOverview({ product, onClear }: Props) {
           </div>
         </div>
 
-        {/* â”€â”€ Marketplace split table â”€â”€ */}
+        {/* ── Marketplace split table ── */}
         {split && data && (
           <div className="mt-4 border border-bg-border/60 rounded-xl overflow-hidden">
             <div className="px-3 py-2 border-b border-bg-border/50 flex items-center gap-2">
@@ -333,7 +333,7 @@ export default function ProductBIOverview({ product, onClear }: Props) {
           </div>
         )}
 
-        {/* â”€â”€ Footer meta â”€â”€ */}
+        {/* ── Footer meta ── */}
         {data && (
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-zinc-700">
             <span>Giorno {data.meta.daysElapsed}/{data.meta.daysInMonth}</span>

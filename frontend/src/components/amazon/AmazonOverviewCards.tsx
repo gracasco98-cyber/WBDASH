@@ -11,7 +11,7 @@ interface Props {
 }
 
 function PctBadge({ pct }: { pct: number | null }) {
-  if (pct === null) return <span className="text-zinc-600 text-xs">â€”</span>;
+  if (pct === null) return <span className="text-zinc-600 text-xs">—</span>;
   const isPos = pct > 0;
   const isNeg = pct < 0;
   const Icon = isPos ? TrendingUp : isNeg ? TrendingDown : Minus;
@@ -66,23 +66,23 @@ function PeriodColumn({
       bold: true,
     },
     {
-      label: "Ordini / UnitÃ ",
+      label: "Ordini / Unità",
       value: data ? `${data.orderCount} / ${data.unitsSold}` : null,
       color: "text-zinc-300",
     },
     {
       label: "Resi/Annullati",
-      value: data ? `âˆ’${data.cancelledCount}` : null,
+      value: data ? `−${data.cancelledCount}` : null,
       color: data && data.cancelledCount > 0 ? "text-orange-400" : "text-zinc-500",
     },
     {
-      label: "Costo pubblicitÃ ",
-      value: data ? (data.adSpend > 0 ? `âˆ’${fmtEur(data.adSpend)}` : "â€”") : null,
+      label: "Costo pubblicità",
+      value: data ? (data.adSpend > 0 ? `−${fmtEur(data.adSpend)}` : "—") : null,
       color: data && data.adSpend > 0 ? "text-red-400" : "text-zinc-500",
     },
     {
       label: "Comm. stimate",
-      value: data ? `âˆ’${fmtEur(data.estFees)}` : null,
+      value: data ? `−${fmtEur(data.estFees)}` : null,
       color: "text-orange-300/80",
       small: true,
     },
@@ -134,7 +134,7 @@ function PeriodColumn({
               <Skeleton />
             ) : (
               <span className={`text-sm font-medium tabular-nums ${row.color} ${row.bold ? "font-semibold" : ""} text-right`}>
-                {row.value ?? "â€”"}
+                {row.value ?? "—"}
               </span>
             )}
           </div>
@@ -144,7 +144,7 @@ function PeriodColumn({
   );
 }
 
-// Map card key â†’ period filter value (null = not clickable)
+// Map card key → period filter value (null = not clickable)
 const CARD_PERIOD_MAP: Partial<Record<string, string>> = {
   today:     "today",
   yesterday: "yesterday",
@@ -166,7 +166,7 @@ export default function AmazonOverviewCards({ overview, loading, onPeriodSelect,
   ];
 
   return (
-    /* Mobile: horizontal scroll strip â€” Desktop: 5-column grid */
+    /* Mobile: horizontal scroll strip — Desktop: 5-column grid */
     <div className="overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
       <div className="flex gap-3 pb-1 w-max sm:w-auto sm:grid sm:grid-cols-2 xl:grid-cols-5 sm:gap-4">
         {columns.map(({ key, label, accent, isForecast }) => {
