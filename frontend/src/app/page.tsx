@@ -1,7 +1,7 @@
 "use client";
-import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { api, Summary, TimePoint, Order, AmazonSummary, ProductPerformanceGroup } from "@/lib/api";
+import { api, Summary, TimePoint, Order, AmazonSummary } from "@/lib/api";
 import { getMeta, formatEUR, formatCompact } from "@/lib/marketplaces";
 import SalesTabs from "@/components/dashboard/SalesTabs";
 import ChartsTabs from "@/components/dashboard/ChartsTabs";
@@ -9,7 +9,7 @@ import SyncStatus from "@/components/dashboard/SyncStatus";
 import { isAmazonChannel, amazonChannelCode } from "@/components/dashboard/FilterBar";
 import OverviewTitleBar from "@/components/dashboard/OverviewTitleBar";
 import PeriodTiles from "@/components/products/PeriodTiles";
-import ProductsPerformanceTable, { GroupBy, RowEntry, buildShopifyMarketplaceRows } from "@/components/products/ProductsPerformanceTable";
+import HomeProducts from "@/components/products/comparison/HomeProducts";
 import OrderToastContainer, { LiveOrder } from "@/components/dashboard/OrderToast";
 import HourChannelModal from "@/components/dashboard/HourChannelModal";
 import ShopifyBIOverview from "@/components/dashboard/ShopifyBIOverview";
@@ -39,6 +39,7 @@ const SECTION_DEFAULTS: Record<SectionId, boolean> = {
   products:    true,
 };
 const STORAGE_KEY = "dashboard_sections_v3";
+const PRODUCTS_REFRESH_MS = 300_000;
 
 function loadSections(): Record<SectionId, boolean> {
   try {
@@ -106,11 +107,6 @@ export default function DashboardPage() {
   const presetDateRange = periodState.preset !== "custom" ? getDateRangeForPreset(periodState.preset) : null;
   const apiFrom = presetDateRange?.from || from;
   const apiTo = presetDateRange?.to || to;
-  // Stable reference: passed as a prop to ProductsPerformanceTable, whose
-  // Ordini-view fetch effect depends on it — a fresh {from,to} literal on
-  // every render would reopen that effect (and refetch) on every unrelated
-  // re-render of this page.
-  const productsDateRange = useMemo(() => ({ from: apiFrom, to: apiTo }), [apiFrom, apiTo]);
 
   // Per-user section visibility — hydrated from localStorage after mount
   const [sections, setSections] = useState<Record<SectionId, boolean>>(SECTION_DEFAULTS);
@@ -152,48 +148,10 @@ export default function DashboardPage() {
     isEnabled: activeView === "tiles" && !selectedProduct,
   });
 
-  // ── Products performance (BUSINESS INTELLIGENCE / PRODOTTI sections) ──────
-  // Declared after isAmazonMp/amazonMpCode since loadProductGroups depends on them.
-  const [productsGroupBy, setProductsGroupBy] = useState<GroupBy>("marketplace");
-  const [productGroups, setProductGroups] = useState<ProductPerformanceGroup[]>([]);
-  const [shopifyMarketplaceRows, setShopifyMarketplaceRows] = useState<RowEntry[]>([]);
-
+  // ── Products table (PRODOTTI): every account unless one is chosen ──────
+  // (see PeriodTiles.tsx and amazon-account.middleware.ts for why "ALL").
   const { selectedAccountId } = useAmazonAccount();
-  // Main dashboard default: aggregate every active Amazon account when the
-  // user hasn't drilled into one specific account (see PeriodTiles.tsx for
-  // the matching change on the tiles above this table, and
-  // amazon-account.middleware.ts for why the backend needs this explicitly).
   const productsAmazonAccountId = selectedAccountId ?? "ALL";
-
-  const fetchProductGroups = useCallback(() => {
-    const productMarketplace = isAmazonMp ? (amazonMpCode ?? "all") : "all";
-    return api.productPerformance.get({ marketplace: productMarketplace, from: apiFrom, to: apiTo, amazonAccountId: productsAmazonAccountId });
-  }, [isAmazonMp, amazonMpCode, apiFrom, apiTo, productsAmazonAccountId]);
-
-  // Uncancellable on-demand reload — wired directly to ProductsPerformanceTable's
-  // onRenamed/onMoved callbacks (fired outside the effect below, after a mutation
-  // succeeds), so it always applies its result regardless of subsequent effect runs.
-  const loadProductGroups = useCallback(async () => {
-    try {
-      const { groups } = await fetchProductGroups();
-      setProductGroups(groups);
-    } catch (err) {
-      console.error("[DashboardPage] Failed to load product groups:", err);
-    }
-  }, [fetchProductGroups]);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const { groups } = await fetchProductGroups();
-        if (!cancelled) setProductGroups(groups);
-      } catch (err) {
-        if (!cancelled) console.error("[DashboardPage] Failed to load product groups:", err);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [fetchProductGroups]);
 
   const params = useCallback(() => {
     const p: Record<string, string> = { filter: "custom", status };
@@ -207,38 +165,6 @@ export default function DashboardPage() {
     if (!isAmazonMp && marketplace !== "all") p.marketplace = marketplace;
     return p;
   }, [filter, marketplace, status, apiFrom, apiTo, isAmazonMp]);
-
-  // ── Shopify (non-Amazon) marketplace rows for the home "Prodotti" table ──
-  // Hidden when an Amazon-specific channel is selected (matches filterLabel's
-  // "solo canale Amazon" semantics) — otherwise reuses the same /api/products
-  // endpoint and marketplace scoping as the dedicated /products page.
-  const loadShopifyMarketplaceRows = useCallback(async () => {
-    if (isAmazonMp) { setShopifyMarketplaceRows([]); return; }
-    try {
-      const requestParams = params();
-      const [{ products }, channelDaily] = await Promise.all([
-        api.products(requestParams),
-        api.channelDaily(requestParams),
-      ]);
-      const adSpendByMarketplace = Object.fromEntries(
-        Object.entries(channelDaily.totals)
-          .filter(([, total]) => total.adSpend > 0)
-          .map(([mp, total]) => [mp, total.adSpend]),
-      );
-      setShopifyMarketplaceRows(buildShopifyMarketplaceRows(products, adSpendByMarketplace));
-    } catch (err) {
-      console.error("[DashboardPage] Failed to load Shopify product performance:", err);
-    }
-  }, [isAmazonMp, params]);
-
-  useEffect(() => {
-    loadShopifyMarketplaceRows();
-  }, [loadShopifyMarketplaceRows]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => { void loadShopifyMarketplaceRows(); }, 300_000);
-    return () => window.clearInterval(timer);
-  }, [loadShopifyMarketplaceRows]);
 
   const load = useCallback(async () => {
     try {
@@ -410,20 +336,14 @@ export default function DashboardPage() {
     ? Object.entries(summary.byMarketplace).sort((a, b) => b[1].revenue - a[1].revenue)
     : [];
 
-  // Shared between the Tiles view (concatenated directly under PeriodTiles into one
-  // panel) and every other tab (rendered standalone below that tab's own content).
+  // Shared between the Tiles view (right under the tiles) and every other tab
+  // (below that tab's own content). The chosen period reloads every 5 minutes.
   const productsTable = (
-    <ProductsPerformanceTable
-      groups={productGroups}
-      groupBy={productsGroupBy}
-      onGroupByChange={setProductsGroupBy}
-      onRenamed={loadProductGroups}
-      onMoved={loadProductGroups}
-      onVatRateChanged={loadProductGroups}
-      shopifyMarketplaceRows={shopifyMarketplaceRows}
-      dateRange={productsDateRange}
-      marketplace={isAmazonMp ? (amazonMpCode ?? "all") : "all"}
+    <HomeProducts
+      marketplace={marketplace}
+      status={status}
       amazonAccountId={productsAmazonAccountId}
+      refreshKey={Math.floor(lastRefresh.getTime() / PRODUCTS_REFRESH_MS)}
     />
   );
   const productsBlock = sections.products && <div className="mt-2">{productsTable}</div>;
