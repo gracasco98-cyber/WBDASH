@@ -2,11 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=DM+Mono:wght@400;500&display=swap');
 
 /* ── CSS theme variables ────────────────────────────────────────────────────── */
 :root {
-  --font-geist: 'DM Sans', system-ui, sans-serif;
+  --font-geist: 'Figtree', system-ui, sans-serif;
   --font-mono: 'DM Mono', monospace;
 
   /* Default: dark theme */
@@ -35,15 +35,15 @@
 }
 
 [data-theme="light"] {
-  --bg-base:   #f5f6fa;       /* very subtle off-white, not blinding */
+  --bg-base:   #f3f1ed;       /* very subtle off-white, not blinding */
   --bg-card:   #ffffff;       /* pure white cards stand out clearly */
-  --bg-hover:  #f0f1f6;       /* light hover */
-  --bg-border: #e4e5ef;       /* visible but subtle */
-  --body-color: #111827;      /* near-black text for maximum contrast */
-  --text-secondary: #6b7280;  /* muted text for secondary elements */
-  --scrollbar-track:  #f5f6fa;
-  --scrollbar-thumb:  #c7c9d9;
-  --scrollbar-thumb-hover: #9395a8;
+  --bg-hover:  #f0ece6;       /* light hover */
+  --bg-border: #e6e2da;       /* visible but subtle */
+  --body-color: #1d1b18;      /* near-black text for maximum contrast */
+  --text-secondary: #78726c;  /* muted text for secondary elements */
+  --scrollbar-track:  #f3f1ed;
+  --scrollbar-thumb:  #d0c9bd;
+  --scrollbar-thumb-hover: #9b958e;
 
   /* Accent colors — light-mode RGB triplets. Primary matches :root exactly
      (mode-invariant); blue/amber/red/purple differ — see design doc §2. */
@@ -189,88 +189,89 @@ body {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
-   LIGHT THEME — Bianco / Blu / Nero
-   Palette: sfondo bianco puro, testo nero #0f172a, accento blu #1d4ed8
-   Niente colori pastello — tutto ad alto contrasto e leggibilità massima.
+   LIGHT THEME — Grigio caldo
+   Palette: sfondo grigio caldo #f3f1ed, card bianche, testo inchiostro #1d1b18.
+   Ogni grigio caldo ha la stessa luminanza del grigio slate che sostituisce,
+   quindi il contrasto resta quello di prima: cambia il tono, non la leggibilità.
 
    Contrasto testo su bianco (#ffffff):
-     #0f172a → 19.1:1  ✓ AAA  (titoli, valori principali)
-     #1e293b → 16.1:1  ✓ AAA  (testo secondario)
-     #334155 → 8.9:1   ✓ AAA  (label, sottotitoli)
-     #64748b → 4.6:1   ✓ AA   (testo muted, icone)
-   ══════════════════════════════════════════════════════════════════════════════ */
+     #1d1b18 → 17.2:1  ✓ AAA  (titoli, valori principali)
+     #2d2822 → 14.6:1  ✓ AAA  (testo secondario)
+     #47433d → 9.8:1   ✓ AAA  (label, sottotitoli)
+     #78726c → 4.75:1  ✓ AA   (testo muted, icone)
+   ═══════════════════════════════════════════════════════════════════════════════ */
 
 /* ── CSS variable overrides per il tema chiaro ───────────────────────────────── */
 [data-theme="light"] {
-  --bg-base:   #f8fafc;
+  --bg-base:   #f3f1ed;
   --bg-card:   #ffffff;
-  --bg-hover:  #f1f5f9;
-  --bg-border: #e2e8f0;
-  --body-color: #0f172a;
+  --bg-hover:  #f1eee9;
+  --bg-border: #e6e2da;
+  --body-color: #1d1b18;
 }
 
 /* ── Body base ───────────────────────────────────────────────────────────────── */
 [data-theme="light"] body {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
+  background-color: #f3f1ed !important;
+  color: #1d1b18 !important;
 }
 
 /* ── Testo: sostituisci tutti i grigi chiari con colori ad alto contrasto ────── */
-[data-theme="light"] .text-white       { color: #0f172a !important; }
-[data-theme="light"] .text-zinc-100    { color: #0f172a !important; }
-[data-theme="light"] .text-zinc-200    { color: #1e293b !important; }
-[data-theme="light"] .text-zinc-300    { color: #334155 !important; }
-[data-theme="light"] .text-zinc-400    { color: #475569 !important; }
-[data-theme="light"] .text-zinc-500    { color: #64748b !important; }
-[data-theme="light"] .text-zinc-600    { color: #94a3b8 !important; }
+[data-theme="light"] .text-white       { color: #1d1b18 !important; }
+[data-theme="light"] .text-zinc-100    { color: #1d1b18 !important; }
+[data-theme="light"] .text-zinc-200    { color: #2d2822 !important; }
+[data-theme="light"] .text-zinc-300    { color: #47433d !important; }
+[data-theme="light"] .text-zinc-400    { color: #58544d !important; }
+[data-theme="light"] .text-zinc-500    { color: #78726c !important; }
+[data-theme="light"] .text-zinc-600    { color: #a7a19a !important; }
 
 /* ── Skeleton loading ─────────────────────────────────────────────────────────── */
 [data-theme="light"] .bg-white\/5,
-[data-theme="light"] .bg-white\/10     { background-color: #e2e8f0 !important; }
-[data-theme="light"] .bg-white\/\[0\.02\] { background-color: #f8fafc !important; }
+[data-theme="light"] .bg-white\/10     { background-color: #e6e2da !important; }
+[data-theme="light"] .bg-white\/\[0\.02\] { background-color: #faf9f6 !important; }
 [data-theme="light"] .animate-pulse    { --tw-pulse-opacity: 0.5; }
 
 /* ── Zinc backgrounds → equivalenti chiari ───────────────────────────────────── */
 [data-theme="light"] .bg-zinc-800,
-[data-theme="light"] .bg-zinc-800\/50  { background-color: #f1f5f9 !important; }
-[data-theme="light"] .bg-zinc-900      { background-color: #e2e8f0 !important; }
-[data-theme="light"] .bg-zinc-950      { background-color: #cbd5e1 !important; }
+[data-theme="light"] .bg-zinc-800\/50  { background-color: #f1eee9 !important; }
+[data-theme="light"] .bg-zinc-900      { background-color: #e6e2da !important; }
+[data-theme="light"] .bg-zinc-950      { background-color: #d6d0c5 !important; }
 [data-theme="light"] .bg-zinc-800\/20  { background-color: rgba(241,245,249,0.9) !important; }
-[data-theme="light"] .bg-zinc-700\/50  { background-color: #e2e8f0 !important; }
+[data-theme="light"] .bg-zinc-700\/50  { background-color: #e6e2da !important; }
 [data-theme="light"] .bg-black\/60     { background-color: rgba(0,0,0,0.55) !important; }
 
 /* ── Bordi ────────────────────────────────────────────────────────────────────── */
-[data-theme="light"] .border-zinc-700  { border-color: #cbd5e1 !important; }
-[data-theme="light"] .border-zinc-800  { border-color: #e2e8f0 !important; }
-[data-theme="light"] .border-zinc-600  { border-color: #cbd5e1 !important; }
+[data-theme="light"] .border-zinc-700  { border-color: #d6d0c5 !important; }
+[data-theme="light"] .border-zinc-800  { border-color: #e6e2da !important; }
+[data-theme="light"] .border-zinc-600  { border-color: #d6d0c5 !important; }
 
 /* ── Linee divisorie nelle tabelle ─────────────────────────────────────────────── */
 [data-theme="light"] .divide-y > * + *,
-[data-theme="light"] [class*="divide-bg-border"] > * + * { border-color: #e2e8f0 !important; }
+[data-theme="light"] [class*="divide-bg-border"] > * + * { border-color: #e6e2da !important; }
 
 /* ── Header / barra di navigazione ─────────────────────────────────────────────── */
 [data-theme="light"] header {
   background-color: rgba(255,255,255,0.95) !important;
   backdrop-filter: blur(12px) !important;
-  border-bottom: 1px solid #e2e8f0 !important;
+  border-bottom: 1px solid #e6e2da !important;
   box-shadow: 0 1px 3px rgba(15,23,42,0.08) !important;
 }
 
 /* ── Hover states ─────────────────────────────────────────────────────────────── */
 [data-theme="light"] .hover\:bg-zinc-800:hover,
-[data-theme="light"] .hover\:bg-zinc-700:hover  { background-color: #f1f5f9 !important; }
-[data-theme="light"] .hover\:bg-bg-card:hover   { background-color: #f8fafc !important; }
-[data-theme="light"] .hover\:text-white:hover   { color: #0f172a !important; }
-[data-theme="light"] .table-row-hover:hover      { background-color: #f8fafc !important; }
-[data-theme="light"] .hover\:bg-white\/\[0\.02\]:hover { background-color: #f8fafc !important; }
+[data-theme="light"] .hover\:bg-zinc-700:hover  { background-color: #f1eee9 !important; }
+[data-theme="light"] .hover\:bg-bg-card:hover   { background-color: #faf9f6 !important; }
+[data-theme="light"] .hover\:text-white:hover   { color: #1d1b18 !important; }
+[data-theme="light"] .table-row-hover:hover      { background-color: #faf9f6 !important; }
+[data-theme="light"] .hover\:bg-white\/\[0\.02\]:hover { background-color: #faf9f6 !important; }
 
 /* ── Input / Select / Textarea ──────────────────────────────────────────────────── */
 [data-theme="light"] input,
 [data-theme="light"] select,
 [data-theme="light"] textarea {
   background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
+  color: #1d1b18 !important;
+  border-color: #d6d0c5 !important;
 }
 [data-theme="light"] input:focus,
 [data-theme="light"] select:focus,
@@ -280,34 +281,34 @@ body {
   box-shadow: 0 0 0 3px rgba(29,78,216,0.12) !important;
 }
 [data-theme="light"] input::placeholder,
-[data-theme="light"] textarea::placeholder { color: #94a3b8 !important; }
+[data-theme="light"] textarea::placeholder { color: #a7a19a !important; }
 
 /* ── Tabelle ────────────────────────────────────────────────────────────────────── */
 [data-theme="light"] thead th {
-  color: #334155 !important;
-  background-color: #f8fafc !important;
-  border-bottom-color: #e2e8f0 !important;
+  color: #47433d !important;
+  background-color: #faf9f6 !important;
+  border-bottom-color: #e6e2da !important;
   font-weight: 600 !important;
 }
-[data-theme="light"] tbody td    { color: #1e293b !important; }
-[data-theme="light"] table tbody tr:hover { background-color: #f1f5f9 !important; }
+[data-theme="light"] tbody td    { color: #2d2822 !important; }
+[data-theme="light"] table tbody tr:hover { background-color: #f1eee9 !important; }
 
 /* ── Sidebar / nav links ───────────────────────────────────────────────────────── */
 [data-theme="light"] nav a,
-[data-theme="light"] nav button        { color: #334155 !important; }
+[data-theme="light"] nav button        { color: #47433d !important; }
 [data-theme="light"] nav a:hover,
-[data-theme="light"] nav button:hover  { color: #0f172a !important; background-color: #f1f5f9 !important; }
+[data-theme="light"] nav button:hover  { color: #1d1b18 !important; background-color: #f1eee9 !important; }
 [data-theme="light"] nav a.active,
 [data-theme="light"] [aria-current="page"] { color: #1d4ed8 !important; background-color: #eff6ff !important; }
 
 /* ── KPI Cards — sovrascrittura inline dark gradient ───────────────────────────── */
 [data-theme="light"] .card-hover {
   background: #ffffff !important;
-  box-shadow: 0 1px 3px rgba(15,23,42,0.08), 0 0 0 1px #e2e8f0 !important;
-  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15,23,42,0.08), 0 0 0 1px #e6e2da !important;
+  border-color: #e6e2da !important;
 }
 [data-theme="light"] .card-hover:hover {
-  box-shadow: 0 4px 12px rgba(15,23,42,0.12), 0 0 0 1px #cbd5e1 !important;
+  box-shadow: 0 4px 12px rgba(15,23,42,0.12), 0 0 0 1px #d6d0c5 !important;
   transform: translateY(-1px);
 }
 
@@ -348,13 +349,13 @@ body {
 /* ── Modal dialogs ────────────────────────────────────────────────────────────── */
 [data-theme="light"] .bg-zinc-900.border.border-zinc-700.rounded-2xl {
   background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
+  border-color: #e6e2da !important;
 }
 
 /* ── Recharts ─────────────────────────────────────────────────────────────────── */
-[data-theme="light"] .recharts-cartesian-grid line { stroke: #e2e8f0 !important; }
-[data-theme="light"] .recharts-text tspan          { fill: #475569 !important; }
-[data-theme="light"] .recharts-legend-item-text    { color: #334155 !important; }
+[data-theme="light"] .recharts-cartesian-grid line { stroke: #e6e2da !important; }
+[data-theme="light"] .recharts-text tspan          { fill: #58544d !important; }
+[data-theme="light"] .recharts-legend-item-text    { color: #47433d !important; }
 
 /* ── Transizioni fluide ─────────────────────────────────────────────────────────── */
 html[data-theme] body,
