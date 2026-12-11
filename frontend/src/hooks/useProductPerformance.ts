@@ -34,6 +34,17 @@ export interface ProductPerformanceData {
   reload: () => void;
 }
 
+/** Every non-Amazon channel, with its products and its Ads spend. */
+async function loadOtherChannels(params: Record<string, string>): Promise<RowEntry[]> {
+  const [{ products }, channelDaily] = await Promise.all([api.products(params), api.channelDaily(params)]);
+  const adSpendByMarketplace = Object.fromEntries(
+    Object.entries(channelDaily.totals)
+      .filter(([, total]) => total.adSpend > 0)
+      .map(([mp, total]) => [mp, total.adSpend]),
+  );
+  return buildShopifyMarketplaceRows(products, adSpendByMarketplace);
+}
+
 /** Product performance for a period: Amazon products from their own
  *  endpoint, every other channel from the Shopify product stats. An Amazon
  *  channel filter leaves the other channels out, as on the rest of the home. */
@@ -65,21 +76,14 @@ export function useProductPerformance({
     const shopifyParams: Record<string, string> = { filter: "custom", status, from, to };
     if (!isAmazonMp && marketplace !== "all") shopifyParams.marketplace = marketplace;
 
-    const amazon = api.productPerformance
-      .get({ marketplace: amazonMarketplace, from, to, amazonAccountId })
+    // Started inside .then: an error thrown before a request even leaves
+    // becomes a failed side, shown with "Riprova", not a crashed table.
+    const amazon = Promise.resolve()
+      .then(() => api.productPerformance.get({ marketplace: amazonMarketplace, from, to, amazonAccountId }))
       .then(({ groups: loaded }) => loaded);
     const others: Promise<RowEntry[]> = isAmazonMp
       ? Promise.resolve([])
-      : Promise.all([api.products(shopifyParams), api.channelDaily(shopifyParams)]).then(
-          ([{ products }, channelDaily]) => {
-            const adSpendByMarketplace = Object.fromEntries(
-              Object.entries(channelDaily.totals)
-                .filter(([, total]) => total.adSpend > 0)
-                .map(([mp, total]) => [mp, total.adSpend]),
-            );
-            return buildShopifyMarketplaceRows(products, adSpendByMarketplace);
-          },
-        );
+      : Promise.resolve().then(() => loadOtherChannels(shopifyParams));
 
     Promise.allSettled([amazon, others]).then(([amazonResult, othersResult]) => {
       if (isCancelled) return;

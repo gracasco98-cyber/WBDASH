@@ -81,6 +81,15 @@ describe("useProductPerformance", () => {
     expect(console.error).toHaveBeenCalled();
   });
 
+  it("treats an error thrown before a request leaves as a failed side, not a crash", async () => {
+    channelDailyMock.mockImplementation(() => { throw new TypeError("not a function"); });
+    const { result } = renderHook(() => useProductPerformance(base));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.hasError).toBe(true);
+    expect(result.current.groups).toEqual([group]);
+  });
+
   it("loads again on reload and when the refresh key changes", async () => {
     const { result, rerender } = renderHook((props) => useProductPerformance(props), {
       initialProps: { ...base, refreshKey: 1 },
