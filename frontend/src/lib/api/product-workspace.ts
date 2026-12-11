@@ -37,7 +37,18 @@ async function send<T>(path: string, method: string, body?: unknown): Promise<T>
   return response.json();
 }
 
+/** Hourly Amazon sales of a product in one marketplace (Italian date-hours). */
+export interface ProductHourlyResponse {
+  marketplace: string;
+  asins: string[]; // empty when the product has no ASIN in that marketplace
+  from: string;
+  to: string;
+  points: Array<{ time: string; revenue: number; units: number }>;
+}
+
 export const productWorkspace = {
+  hourly: (productId: string, marketplace: string, from: string, to: string) =>
+    get<ProductHourlyResponse>(`/api/amazon/marketing/products/${encodeURIComponent(productId)}/hourly`, { marketplace, from, to }),
   get: (productId: string, marketplace = "IT") => get<MarketingWorkspaceResponse>(`/api/amazon/marketing/products/${encodeURIComponent(productId)}/workspace`, { marketplace }),
   save: (productId: string, marketplace: string, data: Partial<WorkspaceSectionData>) => send<{ workspace: MarketingWorkspaceResponse["workspace"] }>(`/api/amazon/marketing/products/${encodeURIComponent(productId)}/workspace?marketplace=${marketplace}`, "PATCH", data),
   sync: (productId: string, marketplace: string) => send<MarketingWorkspaceResponse & { warning?: string }>(`/api/amazon/marketing/products/${encodeURIComponent(productId)}/sync?marketplace=${marketplace}`, "POST"),

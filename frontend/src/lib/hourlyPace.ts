@@ -59,7 +59,8 @@ export function previousDates(date: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => new Date(Date.UTC(y, m - 1, d - i - 1)).toISOString().slice(0, 10));
 }
 
-function hourlyByDate(points: ReadonlyArray<PacePoint>): Map<string, number[]> {
+/** Revenue per hour (24 slots) for each Italian date found in the points. */
+export function hourlyByDate(points: ReadonlyArray<PacePoint>): Map<string, number[]> {
   const byDate = new Map<string, number[]>();
   for (const point of points) {
     const match = HOURLY_KEY.exec(point.time);
@@ -72,12 +73,12 @@ function hourlyByDate(points: ReadonlyArray<PacePoint>): Map<string, number[]> {
   return byDate;
 }
 
-function cumulative(hourly: ReadonlyArray<number>): number[] {
+export function cumulative(hourly: ReadonlyArray<number>): number[] {
   return hourly.reduce<number[]>((acc, v, i) => [...acc, (i ? acc[i - 1] : 0) + v], []);
 }
 
 /** Cumulative value at hour:minute, assuming sales spread evenly inside the hour. */
-function cumulativeAt(cum: ReadonlyArray<number>, hour: number, minute: number): number {
+export function cumulativeAt(cum: ReadonlyArray<number>, hour: number, minute: number): number {
   const before = hour > 0 ? cum[hour - 1] : 0;
   return before + (cum[hour] - before) * (minute / 60);
 }
