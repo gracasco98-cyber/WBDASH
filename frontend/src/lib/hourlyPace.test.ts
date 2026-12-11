@@ -107,6 +107,20 @@ describe("paceInsight", () => {
     );
   });
 
+  it("elides the article before numbers read with a vowel: dell'1%, dell'8%, dell'11%, dell'80%", () => {
+    const say = (pct: number) => paceInsight({ ...base, vsYesterdayPct: pct, band: null, projectedClose: null }, fmt);
+    expect(say(1)).toBe("Sopra ieri dell'1% alla stessa ora.");
+    expect(say(-8)).toBe("Sotto ieri dell'8% alla stessa ora.");
+    expect(say(11.2)).toBe("Sopra ieri dell'11% alla stessa ora.");
+    expect(say(18)).toBe("Sopra ieri dell'18% alla stessa ora.");
+    expect(say(-83)).toBe("Sotto ieri dell'83% alla stessa ora.");
+    expect(say(800)).toBe("Sopra ieri dell'800% alla stessa ora.");
+    expect(say(12)).toBe("Sopra ieri del 12% alla stessa ora.");
+    expect(say(100)).toBe("Sopra ieri del 100% alla stessa ora.");
+    expect(say(181)).toBe("Sopra ieri del 181% alla stessa ora.");
+    expect(say(1100)).toBe("Sopra ieri del 1100% alla stessa ora.");
+  });
+
   it("falls back when yesterday had no sales at this hour", () => {
     expect(paceInsight({ ...base, vsYesterdayPct: null, band: null, projectedClose: null }, fmt)).toBe(
       "Ieri a quest'ora non c'erano ancora vendite.",

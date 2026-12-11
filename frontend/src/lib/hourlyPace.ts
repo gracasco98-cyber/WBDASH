@@ -149,6 +149,19 @@ const BAND_TEXT: Record<PaceBand, string> = {
 };
 
 /** One plain sentence: where today stands and where it is heading. */
+/** True when the Italian reading of a whole number starts with a vowel: uno, otto, undici, ottanta... */
+function readsWithVowel(n: number): boolean {
+  if (n >= 1000) {
+    const thousands = Math.floor(n / 1000);
+    return thousands !== 1 && readsWithVowel(thousands); // "mille" vs "ottomila"
+  }
+  if (n >= 100) return Math.floor(n / 100) === 8; // "ottocento"; "cento", "duecento"...
+  return n === 1 || n === 8 || n === 11 || n === 18 || (n >= 80 && n <= 89);
+}
+
+/** "del 12%", but "dell'1%", "dell'8%", "dell'11%". */
+const delPct = (n: number) => (readsWithVowel(n) ? `dell'${n}%` : `del ${n}%`);
+
 export function paceInsight(pace: HourlyPace, fmtEur: (v: number) => string): string {
   const { vsYesterdayPct, band, projectedClose } = pace;
   let first: string;
@@ -158,7 +171,7 @@ export function paceInsight(pace: HourlyPace, fmtEur: (v: number) => string): st
     const pct = Math.round(Math.abs(vsYesterdayPct));
     first = pct === 0
       ? "In linea con ieri alla stessa ora"
-      : `${vsYesterdayPct > 0 ? "Sopra" : "Sotto"} ieri del ${pct}% alla stessa ora`;
+      : `${vsYesterdayPct > 0 ? "Sopra" : "Sotto"} ieri ${delPct(pct)} alla stessa ora`;
     if (band) first += `, ${BAND_TEXT[band]}`;
   }
   const close = projectedClose === null
