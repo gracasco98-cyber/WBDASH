@@ -127,6 +127,29 @@ describe("HomePage — product BI section", () => {
     );
   });
 
+  it("shows one heading for the whole overview, with the period tiles right under it", async () => {
+    render(<HomePage />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Panoramica vendite" })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    // No separate "Business Intelligence" bar or "Confronto periodi" heading any more.
+    expect(screen.queryByText(/business intelligence/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Confronto periodi")).not.toBeInTheDocument();
+    expect(screen.queryByText("Dati aggiornati in tempo reale")).not.toBeInTheDocument();
+  });
+
+  it("keeps the overview visible for someone who had hidden the old Business Intelligence section", async () => {
+    localStorage.setItem("dashboard_sections_v3", JSON.stringify({ bi_overview: false, charts: true, products: true }));
+    try {
+      render(<HomePage />);
+      expect(await screen.findByRole("button", { name: /^oggi$/i })).toBeInTheDocument();
+      expect(screen.getByTestId("hourly-pace")).toBeInTheDocument();
+      // No leftover "show it again" pill for a section that no longer exists.
+      expect(screen.queryByRole("button", { name: /bi overview/i })).not.toBeInTheDocument();
+    } finally {
+      localStorage.removeItem("dashboard_sections_v3");
+    }
+  });
+
   it("doesn't clip the period-selector dropdown with an overflow-hidden ancestor", async () => {
     // LOCK-IN: the filter-bar card wraps GlobalPeriodSelector's popover in an
     // `overflow-hidden` ancestor (added for the rounded-corner card look),
