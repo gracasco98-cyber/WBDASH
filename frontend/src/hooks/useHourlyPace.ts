@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import {
-  buildHourlyPace, italyClock, previousDates, PACE_HISTORY_DAYS,
+  buildHourlyPace, hourlyByDate, italyClock, previousDates, PACE_HISTORY_DAYS,
   type HourlyPace, type PaceClock, type PacePoint,
 } from "@/lib/hourlyPace";
 
@@ -14,19 +14,21 @@ interface Options {
   isAmazonMp: boolean;
   amazonMpCode: string | null; // "IT" | "DE" | ... for Amazon channels
   refreshKey: number; // changes whenever the dashboard reloads (poll or live order)
+  isEnabled?: boolean; // false while nothing on screen uses the data: no fetch
 }
 
-interface Result {
+export interface HourlyPaceResult {
   pace: HourlyPace | null; // null until the first load
   clock: PaceClock;
   hasError: boolean; // last load failed; `pace` keeps the previous data
+  byDate: ReadonlyMap<string, number[]> | null; // revenue per hour of each loaded day
 }
 
 const toPoints = (rows: ReadonlyArray<{ time: string | number; revenue: string | number }>): PacePoint[] =>
   rows.map((row) => ({ time: String(row.time), revenue: Number(row.revenue) || 0 }));
 
 /** Hourly sales of today and the previous 7 days, for the "Ritmo di oggi" chart. */
-export function useHourlyPace({ marketplace, isAmazonMp, amazonMpCode, refreshKey }: Options): Result {
+export function useHourlyPace({ marketplace, isAmazonMp, amazonMpCode, refreshKey, isEnabled = true }: Options): HourlyPaceResult {
   const [now, setNow] = useState(() => new Date());
   const [points, setPoints] = useState<PacePoint[] | null>(null);
   const [hasError, setHasError] = useState(false);
@@ -40,6 +42,7 @@ export function useHourlyPace({ marketplace, isAmazonMp, amazonMpCode, refreshKe
   const today = clock.date;
 
   useEffect(() => {
+    if (!isEnabled) return;
     let cancelled = false;
     const from = previousDates(today, PACE_HISTORY_DAYS)[PACE_HISTORY_DAYS - 1];
     const range = { filter: "custom", from, to: today, granularity: "hour" };
@@ -64,7 +67,7 @@ export function useHourlyPace({ marketplace, isAmazonMp, amazonMpCode, refreshKe
         setHasError(true);
       });
     return () => { cancelled = true; };
-  }, [today, marketplace, isAmazonMp, amazonMpCode, refreshKey]);
+  }, [today, marketplace, isAmazonMp, amazonMpCode, refreshKey, isEnabled]);
 
   const { hour, minute } = clock;
   const pace = useMemo(
@@ -72,5 +75,7 @@ export function useHourlyPace({ marketplace, isAmazonMp, amazonMpCode, refreshKe
     [points, today, hour, minute],
   );
 
-  return { pace, clock, hasError };
+  const byDate = useMemo(() => (points ? hourlyByDate(points) : null), [points]);
+
+  return { pace, clock, hasError, byDate };
 }

@@ -3,9 +3,12 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type 
 import { ChevronRight } from "lucide-react";
 import CalcExplainPopover from "./CalcExplainPopover";
 import { fmtEurNoWrap } from "./MetricRow";
+import TileSparklineChart, { TileSparklineCaption } from "./TileSparklineChart";
 import type { Explain } from "@/lib/periodTileExplain";
+import type { TileSparkline } from "@/lib/tileHourly";
 
-export type TileVariation = { percentage: number; isPositive: boolean } | null;
+/** `note` replaces the pill's default tooltip, e.g. for "same hour as yesterday". */
+export type TileVariation = { percentage: number; isPositive: boolean; note?: string } | null;
 
 /** A figure row of the tile. `value: null` means the channel has no such
  *  figure (e.g. no Redcare shipping on an Amazon-only view): the row is hidden
@@ -36,7 +39,7 @@ export interface PeriodTileView {
   salesVariation: TileVariation;
   profitVariation: TileVariation;
   realAcos: number | null | undefined;
-  sparkline?: number[];
+  sparkline?: TileSparkline;
   incassoExplain: Explain;
   marginExplain: Explain;
 }
@@ -85,7 +88,7 @@ function VariationPill({ variation }: { variation: TileVariation }) {
   const up = variation.isPositive;
   return (
     <span
-      title={VARIATION_NOTE}
+      title={variation.note ?? VARIATION_NOTE}
       className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
         up ? "bg-emerald-500/15 text-emerald-600" : "bg-red-500/15 text-red-600"
       }`}
@@ -112,40 +115,6 @@ function AcosStatusDot({ realAcos }: { realAcos: number | null | undefined }) {
   );
 }
 
-/** Daily Amazon revenue across the tile's range: a line over a soft area. */
-function Sparkline({ values }: { values: number[] }) {
-  if (values.length < 2) return null;
-  const w = 100;
-  const h = 32;
-  const max = Math.max(...values, 0);
-  const min = Math.min(...values, 0);
-  const range = max - min || 1;
-  const line = values
-    .map((v, i) => `${(i / (values.length - 1)) * w},${h - 2 - ((v - min) / range) * (h - 4)}`)
-    .join(" ");
-  return (
-    <svg
-      data-sparkline
-      aria-hidden
-      width="100%"
-      height={h}
-      viewBox={`0 0 ${w} ${h}`}
-      preserveAspectRatio="none"
-      className="block text-accent-blue"
-    >
-      <polygon points={`0,${h} ${line} ${w},${h}`} fill="currentColor" opacity={0.12} />
-      <polyline
-        points={line}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
 function FigureRow({ label, value, isStrong, isDivided }: { label: string; value: string; isStrong?: boolean; isDivided?: boolean }) {
   return (
     <div className={`flex items-baseline justify-between gap-2 ${isDivided ? "mt-1 border-t border-bg-border pt-1.5" : ""}`}>
@@ -160,7 +129,7 @@ export default function PeriodTileCard({ view, index, adspay, onSelect, onOpenDe
   const money = (n: number) => (hasAny ? fmtEurNoWrap(n) : "—");
   const isSalesFlashing = useFlashOnChange(view.isSettled ? view.sales : null);
   const isProfitFlashing = useFlashOnChange(view.isSettled ? view.netProfit : null);
-  const hasSparkline = (view.sparkline?.length ?? 0) > 1;
+  const hasSparkline = (view.sparkline?.values.length ?? 0) > 1;
   const isShown = (row: TileRow) => row.value !== null || !hasAny;
   const rowValue = (row: TileRow) => (row.value === null ? "—" : money(row.value));
   const costRows = [...view.feeRows, { label: "Spedizioni Redcare", value: view.redcareShipping }].filter(isShown);
@@ -204,8 +173,8 @@ export default function PeriodTileCard({ view, index, adspay, onSelect, onOpenDe
           <div className="mt-0.5 text-[11.5px] text-zinc-500">{hasAny ? unitsLine : "—"}</div>
           {hasSparkline ? (
             <div className="mt-2 h-[50px]">
-              <Sparkline values={view.sparkline!} />
-              <div className="mt-0.5 text-[10.5px] text-zinc-500">Amazon, giorno per giorno</div>
+              <TileSparklineChart sparkline={view.sparkline!} />
+              <TileSparklineCaption sparkline={view.sparkline!} />
             </div>
           ) : (
             // Side by side, keep the sparkline's room in every tile: Margine

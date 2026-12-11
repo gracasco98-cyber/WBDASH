@@ -33,6 +33,30 @@ describe("useHourlyPace", () => {
     expect(result.current.clock).toEqual({ date: "2026-12-11", hour: 14, minute: 30 });
   });
 
+  it("also returns the revenue of each hour, by day, for the Oggi and Ieri tiles", async () => {
+    const { result } = renderHook(() =>
+      useHourlyPace({ marketplace: "all", isAmazonMp: false, amazonMpCode: null, refreshKey: 1 }),
+    );
+    await waitFor(() => expect(result.current.byDate).not.toBeNull());
+    const today = result.current.byDate?.get("2026-12-11");
+    expect(today?.[9]).toBe(100);
+    expect(today?.[10]).toBe(50);
+  });
+
+  it("loads nothing while disabled, and loads as soon as it is enabled", async () => {
+    const { result, rerender } = renderHook(
+      ({ isEnabled }) => useHourlyPace({ marketplace: "all", isAmazonMp: false, amazonMpCode: null, refreshKey: 1, isEnabled }),
+      { initialProps: { isEnabled: false } },
+    );
+    expect(shopifyMock).not.toHaveBeenCalled();
+    expect(amazonMock).not.toHaveBeenCalled();
+    expect(result.current.pace).toBeNull();
+
+    rerender({ isEnabled: true });
+    await waitFor(() => expect(result.current.pace).not.toBeNull());
+    expect(shopifyMock).toHaveBeenCalledTimes(1);
+  });
+
   it("asks only Amazon, for its marketplace code, when an Amazon channel is selected", async () => {
     const { result } = renderHook(() =>
       useHourlyPace({ marketplace: "AMAZON_DE", isAmazonMp: true, amazonMpCode: "DE", refreshKey: 1 }),

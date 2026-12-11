@@ -19,6 +19,10 @@ import PeriodTileCard, { type PeriodTileView, type TileRow } from "./PeriodTileC
 import PeriodTilesRail from "./PeriodTilesRail";
 import { buildIncassoExplain, buildMarginExplain, type TileFigures } from "@/lib/periodTileExplain";
 import { usePpcBillingCycle } from "@/hooks/usePpcBillingCycle";
+import type { HourlyPaceResult } from "@/hooks/useHourlyPace";
+import {
+  comparesWithYesterday, hourlyTileSparklines, sameHourVariation, type TileSparkline,
+} from "@/lib/tileHourly";
 import { RefreshCw, X, ChevronDown } from "lucide-react";
 
 type DateRange = { from: string; to: string };
@@ -282,7 +286,18 @@ export function sumAggregate(
   };
 }
 
-export default function PeriodTiles() {
+const dailySparkline = (values: number[] | undefined): TileSparkline | undefined =>
+  values && values.length > 1
+    ? { values, slots: values.length - 1, caption: "Amazon, giorno per giorno" }
+    : undefined;
+
+interface Props {
+  /** Hour-by-hour sales of the last days, loaded by the home page: they draw
+   *  Oggi and Ieri hour by hour and compare Oggi with ieri at the same hour. */
+  hourly?: Pick<HourlyPaceResult, "pace" | "clock" | "byDate">;
+}
+
+export default function PeriodTiles({ hourly }: Props = {}) {
   const { selectedAccountId } = useAmazonAccount();
   const { state, setPreset } = usePeriodFilter();
   const [tileSet, setTileSet] = useState<TileSetKey>("days");
@@ -572,6 +587,8 @@ export default function PeriodTiles() {
     return () => { cancelled = true; };
   }, [productMarketplace, activeTiles]);
 
+  const hourlyCurves = hourly?.byDate ? hourlyTileSparklines(hourly.byDate, hourly.clock) : {};
+
   const statusText = refreshing
     ? "Aggiornamento in corso…"
     : lastUpdated
@@ -734,8 +751,18 @@ export default function PeriodTiles() {
           // Two empty periods are not a -100% drop: no badge.
           const variationOf = (current: number, previous: number) =>
             current === 0 && previous === 0 ? null : calculateVariation(current, previous);
-          const salesVariation = compareRow ? variationOf(totalRow?.sales ?? 0, compareRow.sales) : null;
-          const profitVariation = compareRow ? variationOf(totalRow?.netProfit ?? 0, compareRow.netProfit) : null;
+          // Oggi against the whole of ieri would read as a drop every morning:
+          // compare sales up to the same minute instead. The margin by that
+          // hour is not known (Ads arrive per day), so it gets no badge.
+          const compareRange = tile.fixedCompareRange
+            ? tile.fixedCompareRange(presetDateRange(preset))
+            : getComparePeriod(state.compareMode, presetDateRange(preset));
+          const isSameHour = comparesWithYesterday(preset, compareRange, presetDateRange("yesterday"));
+          const salesVariation = isSameHour
+            ? (hourly?.pace ? sameHourVariation(hourly.pace, hourly.clock) : null)
+            : compareRow ? variationOf(totalRow?.sales ?? 0, compareRow.sales) : null;
+          const profitVariation =
+            !isSameHour && compareRow ? variationOf(totalRow?.netProfit ?? 0, compareRow.netProfit) : null;
           const feeRows: TileRow[] =
             globalMarketplace === "all"
               ? [
@@ -767,7 +794,10 @@ export default function PeriodTiles() {
             salesVariation,
             profitVariation,
             realAcos: totalRow?.realAcos,
-            sparkline: sparklines[id],
+            sparkline:
+              preset === "today" ? hourlyCurves.today
+              : preset === "yesterday" ? hourlyCurves.yesterday
+              : dailySparkline(sparklines[id]),
             incassoExplain: buildIncassoExplain(tileFigures),
             marginExplain: buildMarginExplain(tileFigures),
           };
