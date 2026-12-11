@@ -1,3 +1,5 @@
+const colors = require("tailwindcss/colors");
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{js,ts,jsx,tsx}"],
@@ -8,6 +10,10 @@ module.exports = {
         mono: ["var(--font-mono)", "monospace"],
       },
       colors: {
+        // Warm greys: slate and gray resolve to Tailwind's stone scale, which matches
+        // slate's lightness step for step: contrast is unchanged, only the hue warms up.
+        slate: colors.stone,
+        gray: colors.stone,
         bg: {
           base:   "var(--bg-base)",
           card:   "var(--bg-card)",
