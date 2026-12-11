@@ -13,32 +13,19 @@ import type { ProductPerformanceRow } from "@/lib/api";
 import { formatDateToIso } from "@/lib/periodUtils";
 import { reconcileWithLiveSummary } from "@/lib/periodTileReconcile";
 import { getComparePeriod, calculateVariation } from "@/lib/compareUtils";
-import { fmtEur, fmtEurNoWrap, dash } from "./MetricRow";
+import { fmtEur } from "./MetricRow";
 import AdspayCell from "./AdspayCell";
-import CalcExplainPopover from "./CalcExplainPopover";
+import PeriodTileCard, { type PeriodTileView, type TileRow } from "./PeriodTileCard";
+import PeriodTilesRail from "./PeriodTilesRail";
 import { buildIncassoExplain, buildMarginExplain, type TileFigures } from "@/lib/periodTileExplain";
 import { usePpcBillingCycle } from "@/hooks/usePpcBillingCycle";
-import {
-  CalendarDays,
-  CalendarClock,
-  CalendarRange,
-  Sparkles,
-  History,
-  TrendingUp,
-  RefreshCw,
-  CheckCircle2,
-  X,
-  ChevronDown,
-} from "lucide-react";
+import { RefreshCw, X, ChevronDown } from "lucide-react";
 
 type DateRange = { from: string; to: string };
 type Tile = {
   id: string;
   preset: PeriodPreset;
   label: string;
-  headerBg: string;
-  accent: string;
-  Icon: typeof CalendarDays;
   /** Marks the "Proiezione mese" tile: its sales/profit are the month-to-date
    *  run-rate projected across the full month, not the raw fetched total. */
   isForecast?: boolean;
@@ -61,41 +48,26 @@ const TILE_SETS: Record<TileSetKey, Tile[]> = {
       id: "today",
       preset: "today",
       label: "Oggi",
-      headerBg: "#edf5ff",
-      accent: "#2a78d6",
-      Icon: CalendarDays,
     },
     {
       id: "yesterday",
       preset: "yesterday",
       label: "Ieri",
-      headerBg: "#fff7e6",
-      accent: "#d89000",
-      Icon: History,
     },
     {
       id: "last7",
       preset: "last7",
       label: "7 giorni",
-      headerBg: "#eaf8f2",
-      accent: "#059669",
-      Icon: CalendarRange,
     },
     {
       id: "last14",
       preset: "last14",
       label: "14 giorni",
-      headerBg: "#f3effe",
-      accent: "#7c3aed",
-      Icon: CalendarClock,
     },
     {
       id: "last30",
       preset: "last30",
       label: "30 giorni",
-      headerBg: "#edf5ff",
-      accent: "#2a78d6",
-      Icon: Sparkles,
     },
   ],
   monthly: [
@@ -103,18 +75,12 @@ const TILE_SETS: Record<TileSetKey, Tile[]> = {
       id: "today",
       preset: "today",
       label: "Oggi",
-      headerBg: "#edf5ff",
-      accent: "#2a78d6",
-      Icon: CalendarDays,
       fixedCompareRange: () => presetDateRange("yesterday"),
     },
     {
       id: "yesterday",
       preset: "yesterday",
       label: "Ieri",
-      headerBg: "#fff7e6",
-      accent: "#d89000",
-      Icon: History,
       fixedCompareRange: () => {
         const today = new Date();
         const dayBeforeYesterday = new Date(
@@ -132,9 +98,6 @@ const TILE_SETS: Record<TileSetKey, Tile[]> = {
       id: "month_to_date",
       preset: "month_to_date",
       label: "Mese in corso",
-      headerBg: "#eaf8f2",
-      accent: "#059669",
-      Icon: CalendarRange,
       fixedCompareRange: () => {
         const today = new Date();
         const firstOfLastMonth = new Date(
@@ -157,9 +120,6 @@ const TILE_SETS: Record<TileSetKey, Tile[]> = {
       id: "forecast",
       preset: "month_to_date",
       label: "Proiezione mese",
-      headerBg: "#f3effe",
-      accent: "#7c3aed",
-      Icon: TrendingUp,
       isForecast: true,
       fixedCompareRange: () => presetDateRange("last_month"),
     },
@@ -167,9 +127,6 @@ const TILE_SETS: Record<TileSetKey, Tile[]> = {
       id: "last_month",
       preset: "last_month",
       label: "Mese scorso",
-      headerBg: "#edf5ff",
-      accent: "#2a78d6",
-      Icon: Sparkles,
       fixedCompareRange: () => {
         const today = new Date();
         const firstOfMonthBeforeLast = new Date(
@@ -231,100 +188,25 @@ function presetDateRange(preset: PeriodPreset): { from: string; to: string } {
   }
 }
 
+/** The tile's dates, short: "11 dic", "5 – 11 dic", "28 nov – 11 dic". The
+ *  tile's name ("Oggi", "7 giorni", ...) sits next to it. */
 function tileDateLabel(tile: Tile): string {
   const { preset, isForecast } = tile;
-  const format = (value: string) =>
-    new Date(`${value}T12:00:00`).toLocaleDateString("it-IT", {
-      day: "numeric",
-      month: "short",
-    });
-  if (isForecast) {
-    // The forecast projects across the whole month, not just the
-    // month-to-date range its data comes from — show the full month's span.
-    const today = new Date();
-    const from = formatDateToIso(
-      new Date(today.getFullYear(), today.getMonth(), 1),
-    );
-    const to = formatDateToIso(
-      new Date(today.getFullYear(), today.getMonth() + 1, 0),
-    );
-    return `${format(from)} – ${format(to)} (stima)`;
-  }
-  const { from, to } = presetDateRange(preset);
-  if (preset === "today") return `Oggi · ${format(to)}`;
-  if (preset === "yesterday") return `Ieri · ${format(to)}`;
-  return `${format(from)} – ${format(to)}`;
-}
-
-function VariationBadge({
-  variation,
-  dark,
-}: {
-  variation: { percentage: number; isPositive: boolean } | null;
-  dark?: boolean;
-}) {
-  if (!variation) {
-    return (
-      <span
-        className={`rounded-full px-1.5 py-0.5 text-[9px] font-medium tracking-normal ${dark ? "bg-bg-hover normal-case text-zinc-500" : "bg-white/70 text-zinc-500"}`}
-      >
-        —
-      </span>
-    );
-  }
-  return (
-    <span
-      className={`rounded-full px-1.5 py-0.5 text-[9px] font-semibold tracking-normal ${dark ? "normal-case" : ""} ${
-        variation.isPositive
-          ? "bg-emerald-500/15 text-emerald-600"
-          : "bg-red-500/15 text-red-600"
-      }`}
-    >
-      {variation.isPositive ? "+" : ""}
-      {variation.percentage.toFixed(1)}%
-    </span>
-  );
-}
-
-function AcosStatusDot({ realAcos }: { realAcos: number | null | undefined }) {
-  if (realAcos == null || !Number.isFinite(realAcos)) return null;
-
-  const isHealthy = realAcos < 0.10;
-  const percentage = (realAcos * 100).toLocaleString("it-IT", { useGrouping: "always",
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-  const status = isHealthy ? "sotto il 10%" : "almeno il 10%";
-  const label = `Amazon Real ACOS ${percentage}%: ${status}`;
-
-  return (
-    <span
-      role="status"
-      aria-label={label}
-      title={label}
-      className={`ml-auto h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/70 ${
-        isHealthy ? "bg-emerald-500" : "bg-red-500"
-      }`}
-    />
-  );
-}
-
-/** Plain SVG polyline — the whole daily trend for a multi-day tile is a
- *  handful of points, not worth pulling in a charting library for. */
-function Sparkline({ values, color }: { values: number[]; color: string }) {
-  if (values.length < 2) return null;
-  const w = 100, h = 24;
-  const max = Math.max(...values, 0);
-  const min = Math.min(...values, 0);
-  const range = max - min || 1;
-  const points = values
-    .map((v, i) => `${(i / (values.length - 1)) * w},${h - ((v - min) / range) * h}`)
-    .join(" ");
-  return (
-    <svg data-sparkline width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block">
-      <polyline points={points} fill="none" stroke={color} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
+  const today = new Date();
+  // The forecast projects across the whole month, not just the month-to-date
+  // range its data comes from: show the full month's span.
+  const { from, to } = isForecast
+    ? {
+        from: formatDateToIso(new Date(today.getFullYear(), today.getMonth(), 1)),
+        to: formatDateToIso(new Date(today.getFullYear(), today.getMonth() + 1, 0)),
+      }
+    : presetDateRange(preset);
+  const day = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString("it-IT", { day: "numeric" });
+  const dayMonth = (value: string) =>
+    new Date(`${value}T12:00:00`).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+  if (from === to) return dayMonth(to);
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${day(from)} – ${dayMonth(to)}`;
+  return `${dayMonth(from)} – ${dayMonth(to)}`;
 }
 
 /** Exported for direct unit testing: the hasRealFees / hasRealCogs / hasStockData
@@ -690,20 +572,25 @@ export default function PeriodTiles() {
     return () => { cancelled = true; };
   }, [productMarketplace, activeTiles]);
 
+  const statusText = refreshing
+    ? "Aggiornamento in corso…"
+    : lastUpdated
+      ? `Dati aggiornati alle ${lastUpdated.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}`
+      : "In attesa di sincronizzazione";
+  const statusDot = refreshing
+    ? "bg-accent-amber"
+    : lastUpdated
+      ? "bg-emerald-500 motion-safe:animate-pulse-dot"
+      : "bg-zinc-500/50";
+
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2 px-1 pb-0.5">
-        <div className="flex min-w-0 items-center gap-1.5 text-[10px] text-zinc-500">
-          <CheckCircle2 size={13} className={refreshing ? "text-amber-500" : "text-emerald-500"} />
-          <span className="truncate">
-            {refreshing
-              ? "Aggiornamento in corso…"
-              : lastUpdated
-                ? `Dati aggiornati alle ${lastUpdated.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}`
-                : "In attesa di sincronizzazione"}
-          </span>
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex min-w-0 items-center gap-2 text-[11px] text-zinc-500">
+          <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${statusDot}`} />
+          <span className="truncate">{statusText}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             aria-label="Aggiorna dati"
@@ -716,34 +603,26 @@ export default function PeriodTiles() {
           >
             <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
           </button>
-          <button
-            type="button"
-            onClick={() => setTileSet("days")}
-            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
-              tileSet === "days"
-                ? "bg-accent-primary/15 text-accent-primary"
-                : "text-zinc-500 hover:text-zinc-300"
-            }`}
-          >
-            Giornaliero
-          </button>
-          <button
-            type="button"
-            onClick={() => setTileSet("monthly")}
-            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
-              tileSet === "monthly"
-                ? "bg-accent-primary/15 text-accent-primary"
-                : "text-zinc-500 hover:text-zinc-300"
-            }`}
-          >
-            Mensile
-          </button>
+          <div role="group" aria-label="Periodi dei riquadri" className="inline-flex rounded-lg bg-bg-hover p-0.5">
+            {(["days", "monthly"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={tileSet === key}
+                onClick={() => setTileSet(key)}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  tileSet === key ? "bg-bg-card text-zinc-100 shadow-sm" : "text-zinc-500 hover:text-zinc-300"
+                }`}
+              >
+                {key === "days" ? "Giornaliero" : "Mensile"}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="flex w-full snap-x snap-mandatory gap-2.5 overflow-x-auto px-0.5 pb-2 scrollbar-hide sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible lg:grid-cols-5">
-        {activeTiles.map((tile) => {
-          const { id, preset, label, headerBg, accent, Icon, isForecast } =
-            tile;
+      <PeriodTilesRail>
+        {activeTiles.map((tile, index) => {
+          const { id, preset, label, isForecast } = tile;
           const rawTotalRow = totals[id];
           const rawShopifyRow = shopifyTotals[id];
           // "Proiezione mese": linearly projects the month-to-date run-rate
@@ -852,200 +731,66 @@ export default function PeriodTiles() {
             tile.fixedCompareRange || state.compareMode !== "none"
               ? compareTotals[id]
               : undefined;
-          const salesVariation = compareRow
-            ? calculateVariation(totalRow?.sales ?? 0, compareRow.sales)
-            : null;
-          const profitVariation = compareRow
-            ? calculateVariation(totalRow?.netProfit ?? 0, compareRow.netProfit)
-            : null;
+          // Two empty periods are not a -100% drop: no badge.
+          const variationOf = (current: number, previous: number) =>
+            current === 0 && previous === 0 ? null : calculateVariation(current, previous);
+          const salesVariation = compareRow ? variationOf(totalRow?.sales ?? 0, compareRow.sales) : null;
+          const profitVariation = compareRow ? variationOf(totalRow?.netProfit ?? 0, compareRow.netProfit) : null;
+          const feeRows: TileRow[] =
+            globalMarketplace === "all"
+              ? [
+                  ...(totalRow ? [{ label: "Fee Amazon", value: totalRow.amazonFees }] : []),
+                  ...(shopifyRow ? [{ label: "Fee Redcare (15%)", value: shopifyRow.redcareFee }] : []),
+                ]
+              : globalMarketplace === "REDCARE_IT"
+                ? [{ label: "Fee Redcare (15%)", value: shopifyRow?.redcareFee ?? null }]
+                : [{ label: "Fee Amazon", value: totalRow?.amazonFees ?? null }];
+          const view: PeriodTileView = {
+            label,
+            dateLabel: tileDateLabel(tile),
+            active,
+            hasAny,
+            sales: combinedSales,
+            units: combinedUnits,
+            refundCount: combinedRefundCount,
+            netProfit: combinedNetProfit,
+            costs: combinedCosts,
+            adSpend: combinedAdSpend,
+            feeRows,
+            redcareShipping: shopifyRow ? shopifyRow.redcareShippingCost : null,
+            vatLabel: `${vatLabel}${vatIsEstimated ? " (stima)" : ""}`,
+            vat: vatDisplay,
+            payout: totalRow ? totalRow.estimatedPayout : null,
+            salesVariation,
+            profitVariation,
+            realAcos: totalRow?.realAcos,
+            sparkline: sparklines[id],
+            incassoExplain: buildIncassoExplain(tileFigures),
+            marginExplain: buildMarginExplain(tileFigures),
+          };
+          const openDetail = () => {
+            setShowFeeDetails(false);
+            setBreakdown({
+              label: `${label} · ${tileDateLabel(tile)}`, sales: combinedSales,
+              profit: combinedNetProfit, amazonFees: totalRow?.amazonFees ?? 0,
+              redcareFee: shopifyRow?.redcareFee ?? 0, ads: combinedAdSpend,
+              redcareShippingCost: shopifyRow?.redcareShippingCost ?? 0,
+              cogs: (totalRow?.cogs ?? 0) + (shopifyRow?.redcareCogs ?? 0), vat: combinedVat,
+              refunds: combinedRefunds, units: combinedUnits,
+            });
+          };
           return (
-            <button
+            <PeriodTileCard
               key={id}
-              aria-label={label}
-              aria-pressed={active}
-              onClick={() => setPreset(preset)}
-              className={`group h-auto min-h-0 w-[255px] shrink-0 snap-start [container-type:inline-size] text-left rounded-[13px] overflow-hidden p-0 cursor-pointer border transition-all bg-bg-card shadow-sm hover:shadow-md hover:-translate-y-0.5 flex flex-col sm:w-auto sm:min-w-0 sm:shrink ${
-                active ? "border-accent-primary shadow-sm" : "border-bg-border"
-              }`}
-            >
-              <div
-                className="w-full px-3 py-2 border-t-2 border-b border-bg-border/70"
-                style={{ backgroundColor: headerBg, borderTopColor: accent }}
-              >
-                <div
-                  className="flex items-center gap-2 font-semibold text-[10px] uppercase tracking-[0.12em]"
-                  style={{ color: accent }}
-                >
-                  <span className="hidden sm:inline-flex h-6 w-6 items-center justify-center rounded-md bg-white/70 border border-white/80">
-                    <Icon size={13} strokeWidth={2.2} />
-                  </span>
-                  <span className="min-w-0 leading-snug">{tileDateLabel(tile)}</span>
-                  <AcosStatusDot realAcos={totalRow?.realAcos} />
-                </div>
-              </div>
-              <div className="flex w-full flex-none flex-col gap-2 px-2.5 py-2.5">
-                <CalcExplainPopover explain={buildIncassoExplain(tileFigures)}>
-                <div className="rounded-[9px] border border-bg-border/70 bg-accent-blue/10 px-2.5 py-2.5">
-                  <div
-                    className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.1em]"
-                    style={{ color: accent }}
-                  >
-                    <span>Incasso (IVA incl.)</span>
-                    <VariationBadge variation={salesVariation} />
-                  </div>
-                  {/* Scales with the tile (cqw) instead of splitting "€" from the amount. */}
-                  <div className="text-[length:clamp(12px,10cqw,22px)] leading-tight font-bold text-zinc-100 tabular-nums mt-1 whitespace-nowrap">
-                    {hasAny ? fmtEurNoWrap(combinedSales) : "—"}
-                  </div>
-                  <div className="flex justify-between mt-1 text-[10px] text-zinc-500">
-                    <span>
-                      {hasAny ? `${combinedRefundCount} resi` : "—"}
-                    </span>
-                    <span>{hasAny ? `${combinedUnits} unità` : "—"}</span>
-                  </div>
-                  {sparklines[id] && <div className="mt-1.5"><Sparkline values={sparklines[id]} color={accent} /></div>}
-                </div>
-                </CalcExplainPopover>
-                <CalcExplainPopover explain={buildMarginExplain(tileFigures)}>
-                <div className="rounded-[9px] border border-bg-border/70 bg-bg-hover/30 px-2.5 py-2.5">
-                  <div className="flex items-center justify-between text-zinc-500 text-[10px] uppercase tracking-[0.08em]">
-                    <span>Margine pulito</span>
-                    <VariationBadge variation={profitVariation} dark />
-                  </div>
-                  <div
-                    className={`text-[length:clamp(12px,8cqw,17px)] font-bold tabular-nums mt-1 whitespace-nowrap ${combinedNetProfit < 0 ? "text-accent-red" : "text-accent-primary"}`}
-                  >
-                    {hasAny ? fmtEurNoWrap(combinedNetProfit) : "—"}
-                  </div>
-                </div>
-                </CalcExplainPopover>
-                {/* auto-fit: Costi | IVA side by side only when the tile has room, stacked otherwise. */}
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] gap-2">
-                  <div className="rounded-[9px] border border-bg-border/70 bg-bg-hover/30 px-2.5 py-2">
-                    <div className="text-[9px] uppercase tracking-[0.08em] text-zinc-500">
-                      Costi
-                    </div>
-                    <div className="text-[11px] font-semibold tabular-nums text-zinc-300">
-                      {hasAny ? fmtEurNoWrap(combinedCosts) : "—"}
-                    </div>
-                  </div>
-                  {showAdspay && primaryPpcCycle && (
-                    // Full row under Costi | IVA: half a tile is too narrow
-                    // for the threshold score on 5-column desktops.
-                    <div className="order-last col-span-full">
-                      <AdspayCell cycle={primaryPpcCycle} />
-                    </div>
-                  )}
-                  <div className="rounded-[9px] border border-bg-border/70 bg-bg-hover/30 px-2.5 py-2">
-                    <div className="text-[9px] uppercase tracking-[0.08em] text-zinc-500">
-                      {vatLabel}{vatIsEstimated ? " (stima)" : ""}
-                    </div>
-                    <div className="text-[11px] font-semibold tabular-nums text-zinc-300">
-                      {hasAny ? fmtEurNoWrap(vatDisplay) : "—"}
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-x-3 gap-y-2 text-[11px] px-0.5">
-                  <div>
-                    <div className="text-zinc-500 text-[10px]">Unità</div>
-                    <div className="text-zinc-300 tabular-nums">
-                      {hasAny ? combinedUnits : "—"}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-zinc-500 text-[10px]">Resi</div>
-                    <div className="text-zinc-300 tabular-nums">
-                      {hasAny ? combinedRefundCount : "—"}
-                    </div>
-                  </div>
-                  <div className="pt-1.5 border-t border-bg-border">
-                    <div className="text-zinc-500 text-[10px]">Ads</div>
-                    <div className="text-zinc-300 tabular-nums">
-                      {hasAny ? dash(combinedAdSpend, fmtEurNoWrap) : "—"}
-                    </div>
-                  </div>
-                  <div className="pt-1.5 border-t border-bg-border">
-                    <div className="text-zinc-500 text-[10px]">
-                      Payout Amazon
-                    </div>
-                    <div className="text-zinc-300 tabular-nums">
-                      {totalRow ? fmtEurNoWrap(totalRow.estimatedPayout) : "—"}
-                    </div>
-                  </div>
-                  <div>
-                    {globalMarketplace === "all" ? (
-                      <div className="space-y-1">
-                        {totalRow || shopifyRow ? (
-                          <>
-                            {totalRow && <div>
-                              <div className="text-zinc-500 text-[10px]">Fee Amazon</div>
-                              <div className="text-zinc-300 tabular-nums">{fmtEurNoWrap(totalRow.amazonFees)}</div>
-                            </div>}
-                            {shopifyRow && <div>
-                              <div className="text-zinc-500 text-[10px]">Fee Redcare (15%)</div>
-                              <div className="text-zinc-300 tabular-nums">{fmtEurNoWrap(shopifyRow.redcareFee)}</div>
-                            </div>}
-                          </>
-                        ) : <div className="text-zinc-300 tabular-nums">—</div>}
-                      </div>
-                    ) : (
-                      <>
-                        <div className="text-zinc-500 text-[10px]">
-                          {globalMarketplace === "REDCARE_IT" ? "Fee Redcare (15%)" : "Fee Amazon"}
-                        </div>
-                        <div className="text-zinc-300 tabular-nums">
-                          {globalMarketplace === "REDCARE_IT"
-                            ? shopifyRow ? fmtEurNoWrap(shopifyRow.redcareFee) : "—"
-                            : totalRow ? fmtEurNoWrap(totalRow.amazonFees) : "—"}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  <div>
-                    <div className="text-zinc-500 text-[10px]">Spedizioni Redcare</div>
-                    <div className="text-zinc-300 tabular-nums">
-                      {shopifyRow ? fmtEurNoWrap(shopifyRow.redcareShippingCost) : "—"}
-                    </div>
-                  </div>
-                </div>
-                <span
-                  role="button"
-                  tabIndex={0}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setShowFeeDetails(false);
-                    setBreakdown({
-                      label: tileDateLabel(tile), sales: combinedSales,
-                      profit: combinedNetProfit, amazonFees: totalRow?.amazonFees ?? 0,
-                      redcareFee: shopifyRow?.redcareFee ?? 0, ads: combinedAdSpend,
-                      redcareShippingCost: shopifyRow?.redcareShippingCost ?? 0,
-                      cogs: (totalRow?.cogs ?? 0) + (shopifyRow?.redcareCogs ?? 0), vat: combinedVat,
-                      refunds: combinedRefunds, units: combinedUnits,
-                    });
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault(); event.stopPropagation();
-                      setShowFeeDetails(false);
-                      setBreakdown({
-                        label: tileDateLabel(tile), sales: combinedSales,
-                        profit: combinedNetProfit, amazonFees: totalRow?.amazonFees ?? 0,
-                        redcareFee: shopifyRow?.redcareFee ?? 0, ads: combinedAdSpend,
-                        redcareShippingCost: shopifyRow?.redcareShippingCost ?? 0,
-                        cogs: (totalRow?.cogs ?? 0) + (shopifyRow?.redcareCogs ?? 0), vat: combinedVat,
-                        refunds: combinedRefunds, units: combinedUnits,
-                      });
-                    }
-                  }}
-                  className="mt-1 inline-flex w-full items-center justify-center rounded-md border border-bg-border bg-bg-card/70 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-zinc-500 transition hover:border-accent-primary hover:text-accent-primary"
-                >
-                  Apri dettaglio <ChevronDown size={12} className="ml-1" />
-                </span>
-              </div>
-            </button>
+              view={view}
+              index={index}
+              adspay={showAdspay && primaryPpcCycle ? <AdspayCell cycle={primaryPpcCycle} /> : undefined}
+              onSelect={() => setPreset(preset)}
+              onOpenDetail={openDetail}
+            />
           );
         })}
-      </div>
+      </PeriodTilesRail>
       {breakdown && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/45 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={`Dettaglio ${breakdown.label}`}>
           <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-bg-border bg-bg-card shadow-2xl">
