@@ -406,7 +406,7 @@ function AsinPanel({ group, onRefresh, onEditCogs }: {
                       </td>
                       <td className="px-3 py-2.5 font-mono font-bold text-blue-400 tabular-nums">{fmtEur(e.pricePerUnit + e.shippingCost)}</td>
                       <td className="px-3 py-2.5 font-mono text-zinc-500">
-                        {e.quantity ? e.quantity.toLocaleString("it-IT") : <span className="text-zinc-700">—</span>}
+                        {e.quantity ? e.quantity.toLocaleString("it-IT", { useGrouping: "always" }) : <span className="text-zinc-700">—</span>}
                       </td>
                       <td className="px-3 py-2.5 text-zinc-600 max-w-[120px] truncate">{e.notes ?? ""}</td>
                       <td className="px-3 py-2.5">

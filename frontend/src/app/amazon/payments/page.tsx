@@ -32,11 +32,11 @@ function RedcareForecastCard({ rows, loading }: { rows: ChannelDailyRow[]; loadi
         {loading ? <div className="h-28 animate-pulse rounded-xl bg-bg-base" /> : (
           <>
             <div className="flex items-end justify-between gap-3">
-              <div><p className="text-xs text-zinc-500">Media giornaliera ultimi 30 giorni</p><p className="mt-1 text-3xl font-bold tabular-nums text-emerald-400">€ {dailyAverage.toLocaleString("it-IT", { maximumFractionDigits: 0 })}</p></div>
+              <div><p className="text-xs text-zinc-500">Media giornaliera ultimi 30 giorni</p><p className="mt-1 text-3xl font-bold tabular-nums text-emerald-400">€ {dailyAverage.toLocaleString("it-IT", { useGrouping: "always", maximumFractionDigits: 0 })}</p></div>
               <CircleDollarSign className="mb-1 h-7 w-7 text-emerald-400/70" />
             </div>
             <div className="grid grid-cols-3 gap-2">
-              {forecast.map(f => <div key={f.days} className="rounded-xl bg-bg-base px-3 py-2.5"><p className="text-[10px] text-zinc-600">Tra {f.days} giorni</p><p className="mt-1 text-sm font-semibold tabular-nums text-zinc-200">€ {f.amount.toLocaleString("it-IT", { maximumFractionDigits: 0 })}</p></div>)}
+              {forecast.map(f => <div key={f.days} className="rounded-xl bg-bg-base px-3 py-2.5"><p className="text-[10px] text-zinc-600">Tra {f.days} giorni</p><p className="mt-1 text-sm font-semibold tabular-nums text-zinc-200">€ {f.amount.toLocaleString("it-IT", { useGrouping: "always", maximumFractionDigits: 0 })}</p></div>)}
             </div>
             <p className="flex items-center gap-1.5 text-[11px] text-zinc-600"><Sparkles className="h-3 w-3 text-amber-400" /> Calcolo iniziale sugli ordini Redcare; verrà corretto quando sarà disponibile il pagamento reale dal marketplace.</p>
           </>

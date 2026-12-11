@@ -7,7 +7,7 @@ import { fmtEur } from "./paymentUtils";
 
 // Invoice amounts keep their cents: the threshold charge is rarely a round figure.
 const fmtEurCents = (value: number) =>
-  new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: 2 }).format(value);
+  new Intl.NumberFormat("it-IT", { useGrouping: "always", style: "currency", currency: "EUR", minimumFractionDigits: 2 }).format(value);
 
 const fmtDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString("it-IT", { day: "numeric", month: "short" });

@@ -8,7 +8,7 @@ import { usePpcBillingCycle } from "@/hooks/usePpcBillingCycle";
 const REFRESH_MS = 10 * 60_000;
 
 const fmtCents = (value: number) =>
-  value.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  value.toLocaleString("it-IT", { useGrouping: "always", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const fmtShortDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
@@ -41,7 +41,7 @@ export default function AdsThresholdCard() {
         </div>
         <div className="text-right">
           <p className="text-lg font-bold tabular-nums text-zinc-100">€ {fmtCents(cycle?.accumulatedSpend ?? 0)}</p>
-          <p className="text-[10px] text-zinc-500">limite max € {threshold.toLocaleString("it-IT")} + IVA</p>
+          <p className="text-[10px] text-zinc-500">limite max € {threshold.toLocaleString("it-IT", { useGrouping: "always" })} + IVA</p>
         </div>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-bg-base">

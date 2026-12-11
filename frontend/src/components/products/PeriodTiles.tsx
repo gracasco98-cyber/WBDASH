@@ -290,7 +290,7 @@ function AcosStatusDot({ realAcos }: { realAcos: number | null | undefined }) {
   if (realAcos == null || !Number.isFinite(realAcos)) return null;
 
   const isHealthy = realAcos < 0.10;
-  const percentage = (realAcos * 100).toLocaleString("it-IT", {
+  const percentage = (realAcos * 100).toLocaleString("it-IT", { useGrouping: "always",
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
@@ -1054,7 +1054,7 @@ export default function PeriodTiles() {
               <button type="button" aria-label="Chiudi dettaglio" onClick={() => setBreakdown(null)} className="rounded-full p-2 text-zinc-500 hover:bg-bg-hover hover:text-zinc-900 dark:hover:text-white"><X size={18} /></button>
             </div>
             <div className="max-h-[78vh] overflow-y-auto p-4 sm:p-6">
-              <div className="rounded-xl border border-accent-primary/20 bg-accent-blue/10 px-4 py-4 sm:px-5"><div className="flex flex-wrap items-end justify-between gap-3"><div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent-primary">Incasso (IVA incl.)</div><div className="mt-1 text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{fmtEur(breakdown.sales)}</div></div><div className="text-right"><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">Margine pulito</div><div className={`mt-1 text-xl font-bold tabular-nums ${breakdown.profit < 0 ? "text-accent-red" : "text-accent-primary"}`}>{fmtEur(breakdown.profit)}</div></div></div><div className="mt-3 text-xs text-zinc-500">{breakdown.units.toLocaleString("it-IT")} unità · dati separati per marketplace</div></div>
+              <div className="rounded-xl border border-accent-primary/20 bg-accent-blue/10 px-4 py-4 sm:px-5"><div className="flex flex-wrap items-end justify-between gap-3"><div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent-primary">Incasso (IVA incl.)</div><div className="mt-1 text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">{fmtEur(breakdown.sales)}</div></div><div className="text-right"><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">Margine pulito</div><div className={`mt-1 text-xl font-bold tabular-nums ${breakdown.profit < 0 ? "text-accent-red" : "text-accent-primary"}`}>{fmtEur(breakdown.profit)}</div></div></div><div className="mt-3 text-xs text-zinc-500">{breakdown.units.toLocaleString("it-IT", { useGrouping: "always" })} unità · dati separati per marketplace</div></div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <BreakdownItem label="Advertising" value={breakdown.ads} />
                 <BreakdownItem label="Spedizioni Redcare" value={breakdown.redcareShippingCost} />

@@ -43,7 +43,7 @@ export default function OrdersTable({ orders, total, page, setPage, loading }: P
       <div className="flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4 border-b border-bg-border gap-2">
         <div>
           <h2 className="text-sm font-semibold text-white">Ordini</h2>
-          <p className="text-xs text-zinc-500 mt-0.5">{total.toLocaleString("it-IT")} totali nel periodo</p>
+          <p className="text-xs text-zinc-500 mt-0.5">{total.toLocaleString("it-IT", { useGrouping: "always" })} totali nel periodo</p>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <button

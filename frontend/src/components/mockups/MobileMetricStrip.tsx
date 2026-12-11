@@ -8,9 +8,9 @@ interface MobileMetricStripProps {
 export default function MobileMetricStrip({ orders, units }: MobileMetricStripProps) {
   const unitsPerOrder = orders > 0 ? units / orders : 0;
   const metrics = [
-    { label: "Ordini", value: orders.toLocaleString("it-IT"), icon: ShoppingBag },
-    { label: "Unità vendute", value: `${units.toLocaleString("it-IT")} pz`, icon: Package, featured: true },
-    { label: "Pezzi / ordine", value: unitsPerOrder.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), icon: Sigma },
+    { label: "Ordini", value: orders.toLocaleString("it-IT", { useGrouping: "always" }), icon: ShoppingBag },
+    { label: "Unità vendute", value: `${units.toLocaleString("it-IT", { useGrouping: "always" })} pz`, icon: Package, featured: true },
+    { label: "Pezzi / ordine", value: unitsPerOrder.toLocaleString("it-IT", { useGrouping: "always", minimumFractionDigits: 2, maximumFractionDigits: 2 }), icon: Sigma },
   ];
 
   return (

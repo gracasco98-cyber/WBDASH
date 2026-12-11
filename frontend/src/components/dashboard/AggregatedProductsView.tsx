@@ -46,7 +46,7 @@ const formatCurrency = (value: number | null | undefined): string => {
 
 const formatNumber = (value: number | null | undefined): string => {
   if (value === null || value === undefined) return "n/D";
-  return Math.round(value).toLocaleString("it-IT");
+  return Math.round(value).toLocaleString("it-IT", { useGrouping: "always" });
 };
 
 const formatPercent = (value: number | null | undefined): string => {

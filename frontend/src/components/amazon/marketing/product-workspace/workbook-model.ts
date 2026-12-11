@@ -61,8 +61,8 @@ export function formatCell(key: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "";
   if (key === "A") return new Date(`${value}T00:00:00`).toLocaleDateString("it-IT");
   if (typeof value === "number") {
-    if (key === "AF") return `${value.toLocaleString("it-IT", { maximumFractionDigits: 2 })}%`;
-    return value.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+    if (key === "AF") return `${value.toLocaleString("it-IT", { useGrouping: "always", maximumFractionDigits: 2 })}%`;
+    return value.toLocaleString("it-IT", { useGrouping: "always", maximumFractionDigits: 2 });
   }
   return String(value);
 }

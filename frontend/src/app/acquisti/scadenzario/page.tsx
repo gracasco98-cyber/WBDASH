@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import type { SupplierPaymentDue, PaymentDueStatus } from "@/lib/api/payment-dues";
 import { buildScadenzarioCsv } from "./csv";
 
-const eur = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+const eur = new Intl.NumberFormat("it-IT", { useGrouping: "always", style: "currency", currency: "EUR" });
 const dateFmt = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "short", year: "numeric" });
 
 export default function ScadenzarioPage() {

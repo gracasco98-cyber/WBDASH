@@ -49,10 +49,10 @@ function TotalsRow({ data }: { data: any }) {
       <Cell v={data.margin}        type="percent" bold />
       <Cell v={data.roi}           type="percent" bold />
       <td className="px-3 py-3 text-right text-zinc-300 tabular-nums text-sm font-semibold">
-        {data.orderCount.toLocaleString("it-IT")}
+        {data.orderCount.toLocaleString("it-IT", { useGrouping: "always" })}
       </td>
       <td className="px-3 py-3 text-right text-zinc-300 tabular-nums text-sm font-semibold">
-        {data.unitsSold.toLocaleString("it-IT")}
+        {data.unitsSold.toLocaleString("it-IT", { useGrouping: "always" })}
       </td>
     </tr>
   );
@@ -207,8 +207,8 @@ export default function PLPage() {
                       <Cell v={m.netProfit}      type="profit"  bold />
                       <Cell v={m.margin}         type="percent" />
                       <Cell v={m.roi}            type="percent" />
-                      <td className="px-3 py-2.5 text-right text-zinc-400 tabular-nums">{m.orderCount.toLocaleString("it-IT")}</td>
-                      <td className="px-3 py-2.5 text-right text-zinc-400 tabular-nums">{m.unitsSold.toLocaleString("it-IT")}</td>
+                      <td className="px-3 py-2.5 text-right text-zinc-400 tabular-nums">{m.orderCount.toLocaleString("it-IT", { useGrouping: "always" })}</td>
+                      <td className="px-3 py-2.5 text-right text-zinc-400 tabular-nums">{m.unitsSold.toLocaleString("it-IT", { useGrouping: "always" })}</td>
                     </tr>
                   ))}
                   {totals && <TotalsRow data={totals} />}

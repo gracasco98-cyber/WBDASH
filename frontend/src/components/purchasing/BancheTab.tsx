@@ -36,7 +36,7 @@ export default function BancheTab() {
               </td>
               <td className="px-3 py-2.5">{r.bankName}</td>
               <td className="px-3 py-2.5 font-mono">{r.iban}</td>
-              <td className="px-3 py-2.5 tabular-nums">€ {r.openingBalance.toLocaleString("it-IT", { minimumFractionDigits: 2 })}</td>
+              <td className="px-3 py-2.5 tabular-nums">€ {r.openingBalance.toLocaleString("it-IT", { useGrouping: "always", minimumFractionDigits: 2 })}</td>
               <td className="px-3 py-2.5">{r.isActive ? "Attivo" : "Disattivato"}</td>
             </tr>
           ))}

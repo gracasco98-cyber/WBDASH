@@ -160,7 +160,7 @@ export default function PaymentTermForm({ initial, submitLabel, onSubmit }: Prop
             <div className="border-l-2 border-emerald-500 pl-3 space-y-1 text-xs text-slate-500">
               {preview.map(p => (
                 <div key={p.installmentNumber}>
-                  Rata {p.installmentNumber} — <span className="text-slate-700">€ {p.amount.toLocaleString("it-IT", { minimumFractionDigits: 2 })}</span> il{" "}
+                  Rata {p.installmentNumber} — <span className="text-slate-700">€ {p.amount.toLocaleString("it-IT", { useGrouping: "always", minimumFractionDigits: 2 })}</span> il{" "}
                   <span className="text-emerald-700">{p.dueDate.toLocaleDateString("it-IT", { day: "2-digit", month: "short", year: "numeric" })}</span>
                 </div>
               ))}

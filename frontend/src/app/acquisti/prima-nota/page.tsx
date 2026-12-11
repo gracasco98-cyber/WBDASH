@@ -7,7 +7,7 @@ import GlobalSidebar from "@/components/layout/GlobalSidebar";
 import { api } from "@/lib/api";
 import type { BankAccount, BankMovement, BankMovementListResponse } from "@/lib/api/purchasing";
 
-const eur = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+const eur = new Intl.NumberFormat("it-IT", { useGrouping: "always", style: "currency", currency: "EUR" });
 const dateFmt = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "short", year: "numeric" });
 
 function signed(value: number) { return `${value >= 0 ? "+" : "−"}${eur.format(Math.abs(value))}`; }
