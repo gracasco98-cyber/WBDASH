@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import HourlyPaceCard from "./HourlyPaceCard";
@@ -22,16 +22,11 @@ const pace = buildHourlyPace(
   clock,
 );
 
-const hookMock = vi.fn();
-vi.mock("@/hooks/useHourlyPace", () => ({ useHourlyPace: (...args: unknown[]) => hookMock(...args) }));
-
-const props = { marketplace: "all", isAmazonMp: false, amazonMpCode: null, refreshKey: 1 };
+const loaded = { pace, clock, hasError: false };
 
 describe("HourlyPaceCard", () => {
-  beforeEach(() => hookMock.mockReset().mockReturnValue({ pace, clock, hasError: false }));
-
   it("shows today so far, yesterday at this time and the plain-language reading", () => {
-    render(<HourlyPaceCard {...props} />);
+    render(<HourlyPaceCard hourly={loaded} />);
     expect(screen.getByRole("heading", { name: "Ritmo di oggi, ora per ora" })).toBeInTheDocument();
     expect(screen.getByText("Oggi finora")).toBeInTheDocument();
     expect(screen.getByText(/^1\.?800\s€$/)).toBeInTheDocument(); // 15 hours × 120 € (the "." needs PR #100)
@@ -40,7 +35,7 @@ describe("HourlyPaceCard", () => {
 
   it("switches to a table with one row per hour up to now", async () => {
     const user = userEvent.setup();
-    render(<HourlyPaceCard {...props} />);
+    render(<HourlyPaceCard hourly={loaded} />);
     await user.click(screen.getByRole("tab", { name: "Tabella" }));
     const rows = screen.getAllByRole("row");
     expect(rows).toHaveLength(1 + 15); // header + 00:00..14:00
@@ -49,15 +44,14 @@ describe("HourlyPaceCard", () => {
   });
 
   it("names every series in a legend", () => {
-    render(<HourlyPaceCard {...props} />);
+    render(<HourlyPaceCard hourly={loaded} />);
     for (const name of ["Oggi", "Ieri", "Intervallo ultimi 7 giorni"]) {
       expect(screen.getByText(name, { selector: "[data-legend] *" })).toBeInTheDocument();
     }
   });
 
   it("says when hourly data could not be loaded", () => {
-    hookMock.mockReturnValue({ pace: null, clock, hasError: true });
-    render(<HourlyPaceCard {...props} />);
+    render(<HourlyPaceCard hourly={{ pace: null, clock, hasError: true }} />);
     expect(screen.getByText(/Dati orari non disponibili/)).toBeInTheDocument();
   });
 });

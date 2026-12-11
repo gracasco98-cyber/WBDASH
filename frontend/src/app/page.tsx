@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import AppHeader from "@/components/layout/AppHeader";
 import HourlyPaceCard from "@/components/dashboard/HourlyPaceCard";
+import { useHourlyPace } from "@/hooks/useHourlyPace";
 import { useMarketplaceFilter } from "@/hooks/useMarketplaceFilter";
 import { useAmazonAccount } from "@/hooks/useAmazonAccount";
 
@@ -137,6 +138,13 @@ export default function DashboardPage() {
   // Detect if the selected marketplace is an Amazon channel (AMAZON_IT, AMAZON_DE, etc.)
   const isAmazonMp  = isAmazonChannel(marketplace);
   const amazonMpCode = amazonChannelCode(marketplace);   // "IT" | "DE" | "FR" | "ES" | null
+
+  // Hour-by-hour sales, loaded once for "Ritmo di oggi" and the Oggi/Ieri tiles.
+  const hourly = useHourlyPace({
+    marketplace, isAmazonMp, amazonMpCode,
+    refreshKey: lastRefresh.getTime(),
+    isEnabled: activeView === "tiles" && !selectedProduct && sections.bi_overview,
+  });
 
   // ── Products performance (BUSINESS INTELLIGENCE / PRODOTTI sections) ──────
   // Declared after isAmazonMp/amazonMpCode since loadProductGroups depends on them.
@@ -532,13 +540,8 @@ export default function DashboardPage() {
                     </div>
                     <div className="hidden sm:block rounded-full border border-bg-border bg-bg-card px-2.5 py-1 text-[10px] text-zinc-500">Dati aggiornati in tempo reale</div>
                   </div>
-                  <PeriodTiles />
-                  <HourlyPaceCard
-                    marketplace={marketplace}
-                    isAmazonMp={isAmazonMp}
-                    amazonMpCode={amazonMpCode}
-                    refreshKey={lastRefresh.getTime()}
-                  />
+                  <PeriodTiles hourly={hourly} />
+                  <HourlyPaceCard hourly={hourly} />
                 </>
               )}
               {productsBlock}

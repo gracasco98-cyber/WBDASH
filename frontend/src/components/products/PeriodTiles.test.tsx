@@ -1,9 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { formatDateToIso, addDays } from "@/lib/periodUtils";
 import PeriodTiles, { sumAggregate } from "./PeriodTiles";
 import type { ProductPerformanceRow } from "@/lib/api";
+import { buildHourlyPace, hourlyByDate, type PacePoint } from "@/lib/hourlyPace";
+
+/** Hour-by-hour sales as the home page passes them: 10 September 2026, 12:00. */
+function hourlyData(points: PacePoint[]) {
+  const clock = { date: "2026-09-10", hour: 12, minute: 0 };
+  return { pace: buildHourlyPace(points, clock), clock, byDate: hourlyByDate(points) };
+}
 
 const setPreset = vi.fn();
 let mockCompareMode: "none" | "previous_period" | "same_period_last_year" = "none";
@@ -462,7 +469,7 @@ describe("PeriodTiles", () => {
       await vi.waitFor(() => expect(container.querySelector("[data-sparkline]")).toBeInTheDocument());
     });
 
-    it("does not render a sparkline for single-day tiles (Oggi/Ieri)", async () => {
+    it("does not render a sparkline for single-day tiles (Oggi/Ieri) without hourly data", async () => {
       mockTimeseries.mockResolvedValue([
         { time: "2026-09-01", revenue: 10, count: 1 },
         { time: "2026-09-02", revenue: 20, count: 2 },
@@ -472,6 +479,25 @@ describe("PeriodTiles", () => {
       await vi.waitFor(() => expect(mockTimeseries).toHaveBeenCalled());
       const oggiTile = screen.getByRole("button", { name: /^oggi$/i });
       expect(oggiTile.querySelector("[data-sparkline]")).not.toBeInTheDocument();
+    });
+
+    it("draws Oggi and Ieri hour by hour, each against the day before, with a dot at now on Oggi", () => {
+      const hourly = hourlyData([
+        { time: "2026-09-10T09:00", revenue: 40 },
+        { time: "2026-09-09T11:00", revenue: 70 },
+        { time: "2026-09-08T08:00", revenue: 20 },
+      ]);
+      render(<PeriodTiles hourly={hourly} />);
+      const oggi = screen.getByRole("button", { name: /^oggi$/i });
+      const ieri = screen.getByRole("button", { name: /^ieri$/i });
+
+      expect(oggi.querySelector("[data-sparkline-compare]")).toBeInTheDocument();
+      expect(oggi.querySelector("[data-sparkline-now]")).toBeInTheDocument();
+      expect(oggi.querySelector("[data-sparkline-caption]")).toHaveTextContent("oggiieri");
+      expect(oggi.querySelector("[data-sparkline-caption]")).toHaveAttribute("title", "oggi, tratteggio ieri, ora per ora");
+      expect(ieri.querySelector("[data-sparkline-compare]")).toBeInTheDocument();
+      expect(ieri.querySelector("[data-sparkline-now]")).not.toBeInTheDocument();
+      expect(ieri.querySelector("[data-sparkline-caption]")).toHaveTextContent("ieril’altro ieri");
     });
   });
 
@@ -533,6 +559,7 @@ describe("PeriodTiles", () => {
       mockGet.mockImplementation(async (params: any) => {
         if (params.from === "2026-09-10" && params.to === "2026-09-10") return groupsWith(150); // Oggi
         if (params.from === "2026-09-09" && params.to === "2026-09-09") return groupsWith(100); // Ieri
+        if (params.from === "2026-09-08" && params.to === "2026-09-08") return groupsWith(50); // l'altro ieri
         return { groups: [] };
       });
       // Live summary agrees with each period's rows, so the comparison is
@@ -546,8 +573,49 @@ describe("PeriodTiles", () => {
       fireEvent.click(screen.getByRole("button", { name: /mensile/i }));
       await screen.findByRole("button", { name: /mese in corso/i });
 
-      // 150 vs 100 => +50,0%
-      await vi.waitFor(() => expect(screen.getAllByText("+50,0%").length).toBeGreaterThan(0));
+      // Ieri (100) against the day before (50) is a whole day against a whole day.
+      await vi.waitFor(() => expect(screen.getAllByText("+100,0%").length).toBeGreaterThan(0));
+    });
+
+    it("compares Oggi with ieri at the same hour, not with the whole of ieri", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.setSystemTime(new Date(2026, 8, 10, 12, 0));
+      mockGet.mockImplementation(async (params: any) => {
+        if (params.from === "2026-09-10" && params.to === "2026-09-10") return groupsWith(150); // Oggi
+        if (params.from === "2026-09-09" && params.to === "2026-09-09") return groupsWith(600); // Ieri, whole day
+        return { groups: [] };
+      });
+      // By 12:00 ieri had sold 100; the other 500 came in the afternoon.
+      const hourly = hourlyData([
+        { time: "2026-09-10T10:00", revenue: 150 },
+        { time: "2026-09-09T10:00", revenue: 100 },
+        { time: "2026-09-09T15:00", revenue: 500 },
+      ]);
+
+      render(<PeriodTiles hourly={hourly} />);
+      fireEvent.click(screen.getByRole("button", { name: /mensile/i }));
+      const oggi = await screen.findByRole("button", { name: /^oggi$/i });
+
+      const pill = await vi.waitFor(() => within(oggi).getByTitle("Rispetto a ieri alla stessa ora, fino alle 12:00"));
+      expect(pill).toHaveTextContent("+50,0%");
+      expect(within(oggi).queryByText("−75,0%")).not.toBeInTheDocument(); // 150 against the whole 600
+      // The margin by 12:00 is not known yet: one badge only.
+      expect(within(oggi).getAllByText(/^[+−]\d/)).toHaveLength(1);
+    });
+
+    it("shows no badge on Oggi until the hourly sales have arrived", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.setSystemTime(new Date(2026, 8, 10, 12, 0));
+      mockGet.mockImplementation(async (params: any) =>
+        params.from === "2026-09-08" ? groupsWith(50)
+        : params.from === "2026-09-10" || params.from === "2026-09-09" ? groupsWith(100)
+        : { groups: [] });
+
+      render(<PeriodTiles />);
+      fireEvent.click(screen.getByRole("button", { name: /mensile/i }));
+      const ieri = await screen.findByRole("button", { name: /^ieri$/i });
+      await vi.waitFor(() => expect(within(ieri).getAllByText("+100,0%").length).toBeGreaterThan(0));
+      expect(within(screen.getByRole("button", { name: /^oggi$/i })).queryByText(/^[+−]\d/)).not.toBeInTheDocument();
     });
   });
 

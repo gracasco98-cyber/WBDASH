@@ -50,7 +50,15 @@ const mockProductPerformanceGet = vi.fn(async (_params: unknown) => ({ groups: [
 // The hourly-pace panel has its own tests (HourlyPaceCard.test.tsx) and draws a
 // Recharts chart, which needs a ResizeObserver jsdom does not have.
 vi.mock("@/components/dashboard/HourlyPaceCard", () => ({
-  default: (props: { marketplace: string }) => <div data-testid="hourly-pace" data-marketplace={props.marketplace} />,
+  default: () => <div data-testid="hourly-pace" />,
+}));
+// Hour-by-hour sales are loaded once by the page, for that panel and the tiles.
+const hourlyPaceArgs = vi.fn();
+vi.mock("@/hooks/useHourlyPace", () => ({
+  useHourlyPace: (options: unknown) => {
+    hourlyPaceArgs(options);
+    return { pace: null, clock: { date: "2026-09-10", hour: 12, minute: 0 }, hasError: false, byDate: null };
+  },
 }));
 
 vi.mock("@/lib/api", () => ({
@@ -113,8 +121,10 @@ describe("HomePage — product BI section", () => {
 
   it("shows the hourly pace panel under the period tiles, for the selected channel", async () => {
     render(<HomePage />);
-    const panel = await screen.findByTestId("hourly-pace");
-    expect(panel).toHaveAttribute("data-marketplace", "all");
+    expect(await screen.findByTestId("hourly-pace")).toBeInTheDocument();
+    expect(hourlyPaceArgs).toHaveBeenLastCalledWith(
+      expect.objectContaining({ marketplace: "all", isAmazonMp: false, isEnabled: true }),
+    );
   });
 
   it("doesn't clip the period-selector dropdown with an overflow-hidden ancestor", async () => {
