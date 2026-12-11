@@ -17,6 +17,7 @@ import { findSyncState } from "../repositories/shopify/sync-state.repo";
 import { findRecentErrors } from "../repositories/shopify/error-log.repo";
 import { findDailyAdSpends } from "../repositories/marketing/marketplaceAdSpend.repo";
 import { italyDateString } from "../amazon/utils/datetime";
+import { groupByItalyHour } from "../services/hourly-buckets";
 import { calculateRedcareShippingCost, extractVat, REDCARE_VAT_RATE } from "../config/redcare-costs";
 
 const router = Router();
@@ -546,7 +547,7 @@ router.get("/overview", async (req: Request, res: Response) => {
 // ─── GET /api/stats/timeseries ────────────────────────────────────────────────
 router.get("/timeseries", async (req: Request, res: Response) => {
   try {
-    const { bucket = "hour", filter = "today", from, to, marketplace } = req.query as Record<string, string>;
+    const { bucket = "hour", filter = "today", from, to, marketplace, granularity } = req.query as Record<string, string>;
     // BUG FIX: was getDateRange(filter) — missing from/to caused custom ranges to be ignored
     const dateRange = getDateRange(filter, from, to);
     const where: any = { createdAt: dateRange, isTest: false };
@@ -559,6 +560,10 @@ router.get("/timeseries", async (req: Request, res: Response) => {
       marketplace: (marketplace && marketplace !== "all") ? marketplace : undefined,
       excludeTest: true,
     });
+
+    // granularity=hour: one point per Italian date-hour across any range ("YYYY-MM-DDTHH:00"),
+    // the same keys as the Amazon hourly timeseries. Used by the hourly-pace chart.
+    if (granularity === "hour") return res.json(groupByItalyHour(orders));
 
     // For multi-day custom ranges, group by date instead of hour
     const isMultiDay = filter === "custom"

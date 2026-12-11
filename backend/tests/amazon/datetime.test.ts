@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { getDateRange, italyDateString, italyDateToUtc, italyDayStart, italyOffsetHours } from "../../src/amazon/utils/datetime";
+import { getDateRange, italyDateString, italyDateToUtc, italyDayStart, italyHourKey, italyOffsetHours } from "../../src/amazon/utils/datetime";
 
 describe("getDateRange — Italy timezone boundaries", () => {
   beforeEach(() => {
@@ -96,5 +96,22 @@ describe("italyDateString", () => {
   it("uses the Italian civil date across the UTC midnight boundary", () => {
     expect(italyDateString(new Date("2026-08-26T21:59:00Z"))).toBe("2026-08-26");
     expect(italyDateString(new Date("2026-08-26T22:01:00Z"))).toBe("2026-08-27");
+  });
+});
+
+describe("italyHourKey", () => {
+  it("labels an instant with its Italian date and hour (CET, winter)", () => {
+    expect(italyHourKey(new Date("2026-12-11T13:30:00Z"))).toBe("2026-12-11T14:00");
+  });
+
+  it("moves to the next Italian day across UTC 22:00 in summer (CEST)", () => {
+    expect(italyHourKey(new Date("2026-07-01T21:59:00Z"))).toBe("2026-07-01T23:00");
+    expect(italyHourKey(new Date("2026-07-01T22:15:00Z"))).toBe("2026-07-02T00:00");
+  });
+
+  it("follows the real DST change, not the current offset", () => {
+    // 2026-10-25: Italy goes from CEST (+2) to CET (+1) at 01:00 UTC.
+    expect(italyHourKey(new Date("2026-10-24T23:30:00Z"))).toBe("2026-10-25T01:00");
+    expect(italyHourKey(new Date("2026-10-25T02:30:00Z"))).toBe("2026-10-25T03:00");
   });
 });

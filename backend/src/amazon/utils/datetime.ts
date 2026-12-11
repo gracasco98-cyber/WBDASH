@@ -58,6 +58,20 @@ export function italyDateString(date: Date): string {
   return `${byType.year}-${byType.month}-${byType.day}`;
 }
 
+/**
+ * Label an instant with its Italian civil date and hour: "YYYY-MM-DDTHH:00".
+ * Same key format as the Amazon hourly timeseries, so the two series line up.
+ * Uses the real Europe/Rome rules at that instant, so DST changes are handled.
+ */
+export function italyHourKey(date: Date): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Rome", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit",
+  }).formatToParts(date);
+  const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${byType.year}-${byType.month}-${byType.day}T${byType.hour}:00`;
+}
+
 // ─── Helper: date range ────────────────────────────────────────────────────────
 export function getDateRange(filter: string, from?: string, to?: string) {
   const now = new Date();
