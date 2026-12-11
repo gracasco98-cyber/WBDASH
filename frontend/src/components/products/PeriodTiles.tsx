@@ -690,7 +690,7 @@ export default function PeriodTiles() {
               ? "IVA Redcare"
               : isAmazonChannel(globalMarketplace)
                 ? "IVA Amazon"
-                : "VAT totale";
+                : "IVA totale";
           const vatDisplay =
             globalMarketplace === "REDCARE_IT"
               ? shopifyRow?.vatAmount ?? 0
@@ -750,6 +750,9 @@ export default function PeriodTiles() {
             dateLabel: tileDateLabel(tile),
             active,
             hasAny,
+            // undefined = not answered yet (null is a real "no rows" answer).
+            // The Shopify fetch is skipped on an Amazon channel.
+            isSettled: rawTotalRow !== undefined && (isAmazonChannel(globalMarketplace) || rawShopifyRow !== undefined),
             sales: combinedSales,
             units: combinedUnits,
             refundCount: combinedRefundCount,

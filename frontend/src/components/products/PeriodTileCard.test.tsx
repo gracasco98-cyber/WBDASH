@@ -10,6 +10,7 @@ function makeView(overrides: Partial<PeriodTileView> = {}): PeriodTileView {
     dateLabel: "11 dic",
     active: false,
     hasAny: true,
+    isSettled: true,
     sales: 1000,
     units: 39,
     refundCount: 2,
@@ -18,7 +19,7 @@ function makeView(overrides: Partial<PeriodTileView> = {}): PeriodTileView {
     adSpend: 60,
     feeRows: [{ label: "Fee Amazon", value: 150 }],
     redcareShipping: 4.36,
-    vatLabel: "VAT totale",
+    vatLabel: "IVA totale",
     vat: 180,
     payout: 700,
     salesVariation: null,
@@ -96,7 +97,9 @@ describe("PeriodTileCard", () => {
   it("highlights Incasso for a moment when a live update changes it, not when the first figures arrive", () => {
     vi.useFakeTimers();
     const props = { index: 0, onSelect: vi.fn(), onOpenDetail: vi.fn() };
-    const { rerender } = render(<PeriodTileCard view={makeView({ hasAny: false })} {...props} />);
+    const { rerender } = render(<PeriodTileCard view={makeView({ hasAny: false, isSettled: false })} {...props} />);
+    // Amazon answers first, then Shopify/Redcare adds its part: still the first load.
+    rerender(<PeriodTileCard view={makeView({ sales: 600, isSettled: false })} {...props} />);
     rerender(<PeriodTileCard view={makeView({ sales: 1000 })} {...props} />);
     const incasso = () => screen.getByText("Incasso (IVA incl.)").parentElement!;
     expect(incasso()).not.toHaveClass("bg-accent-primary/10");
@@ -105,6 +108,11 @@ describe("PeriodTileCard", () => {
     expect(incasso()).toHaveClass("bg-accent-primary/10");
 
     act(() => { vi.advanceTimersByTime(900); });
+    expect(incasso()).not.toHaveClass("bg-accent-primary/10");
+
+    // A change followed at once by a reload ("not settled") does not stay lit.
+    rerender(<PeriodTileCard view={makeView({ sales: 1300 })} {...props} />);
+    rerender(<PeriodTileCard view={makeView({ sales: 1300, isSettled: false })} {...props} />);
     expect(incasso()).not.toHaveClass("bg-accent-primary/10");
   });
 

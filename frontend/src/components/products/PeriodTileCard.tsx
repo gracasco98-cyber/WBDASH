@@ -19,6 +19,9 @@ export interface PeriodTileView {
   active: boolean;
   /** False until the first fetch answers: every figure shows "—". */
   hasAny: boolean;
+  /** True once every source of the tile (Amazon and, when shown, Shopify/
+   *  Redcare) has answered: only later changes are highlighted as live. */
+  isSettled: boolean;
   sales: number;
   units: number;
   refundCount: number;
@@ -68,7 +71,11 @@ function useFlashOnChange(value: number | null): boolean {
     if (before === null || value === null || before === value) return;
     setIsFlashing(true);
     const timer = window.setTimeout(() => setIsFlashing(false), FLASH_MS);
-    return () => window.clearTimeout(timer);
+    // A newer change restarts the flash; going back to null ends it.
+    return () => {
+      window.clearTimeout(timer);
+      setIsFlashing(false);
+    };
   }, [value]);
   return isFlashing;
 }
@@ -98,7 +105,7 @@ function AcosStatusDot({ realAcos }: { realAcos: number | null | undefined }) {
       role="status"
       aria-label={label}
       title={label}
-      className={`ml-auto h-2.5 w-2.5 shrink-0 self-center rounded-full ring-2 ring-bg-card ${
+      className={`ml-auto h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-bg-card ${
         isHealthy ? "bg-emerald-500" : "bg-red-500"
       }`}
     />
@@ -142,7 +149,7 @@ function Sparkline({ values }: { values: number[] }) {
 function FigureRow({ label, value, isStrong, isDivided }: { label: string; value: string; isStrong?: boolean; isDivided?: boolean }) {
   return (
     <div className={`flex items-baseline justify-between gap-2 ${isDivided ? "mt-1 border-t border-bg-border pt-1.5" : ""}`}>
-      <span className="min-w-0 truncate text-zinc-500">{label}</span>
+      <span className="min-w-0 leading-snug text-zinc-500">{label}</span>
       <span className={`whitespace-nowrap tabular-nums ${isStrong ? "font-semibold text-zinc-200" : "text-zinc-300"}`}>{value}</span>
     </div>
   );
@@ -151,8 +158,9 @@ function FigureRow({ label, value, isStrong, isDivided }: { label: string; value
 export default function PeriodTileCard({ view, index, adspay, onSelect, onOpenDetail }: Props) {
   const { hasAny } = view;
   const money = (n: number) => (hasAny ? fmtEurNoWrap(n) : "—");
-  const isSalesFlashing = useFlashOnChange(hasAny ? view.sales : null);
-  const isProfitFlashing = useFlashOnChange(hasAny ? view.netProfit : null);
+  const isSalesFlashing = useFlashOnChange(view.isSettled ? view.sales : null);
+  const isProfitFlashing = useFlashOnChange(view.isSettled ? view.netProfit : null);
+  const hasSparkline = (view.sparkline?.length ?? 0) > 1;
   const isShown = (row: TileRow) => row.value !== null || !hasAny;
   const rowValue = (row: TileRow) => (row.value === null ? "—" : money(row.value));
   const costRows = [...view.feeRows, { label: "Spedizioni Redcare", value: view.redcareShipping }].filter(isShown);
@@ -176,10 +184,12 @@ export default function PeriodTileCard({ view, index, adspay, onSelect, onOpenDe
         view.active ? "border-accent-primary ring-[3px] ring-accent-primary/15" : "border-bg-border"
       }`}
     >
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span className="text-[15px] font-bold text-zinc-100">{view.label}</span>
-        <span className="whitespace-nowrap text-xs text-zinc-500">{view.dateLabel}</span>
-        <AcosStatusDot realAcos={view.realAcos} />
+      <div>
+        <div className="flex items-center gap-2">
+          <span className="text-[15px] font-bold text-zinc-100">{view.label}</span>
+          <AcosStatusDot realAcos={view.realAcos} />
+        </div>
+        <div className="mt-0.5 whitespace-nowrap text-xs text-zinc-500">{view.dateLabel}</div>
       </div>
 
       <CalcExplainPopover explain={view.incassoExplain}>
@@ -192,17 +202,22 @@ export default function PeriodTileCard({ view, index, adspay, onSelect, onOpenDe
             <VariationPill variation={view.salesVariation} />
           </div>
           <div className="mt-0.5 text-[11.5px] text-zinc-500">{hasAny ? unitsLine : "—"}</div>
-          {view.sparkline && view.sparkline.length > 1 && (
-            <div className="mt-2">
-              <Sparkline values={view.sparkline} />
+          {hasSparkline ? (
+            <div className="mt-2 h-[50px]">
+              <Sparkline values={view.sparkline!} />
               <div className="mt-0.5 text-[10.5px] text-zinc-500">Amazon, giorno per giorno</div>
             </div>
+          ) : (
+            // Side by side, keep the sparkline's room in every tile: Margine
+            // then sits at the same height across the row, and nothing jumps
+            // when the sparkline arrives.
+            <div aria-hidden className="mt-2 hidden h-[50px] sm:block" />
           )}
         </div>
       </CalcExplainPopover>
 
       <CalcExplainPopover explain={view.marginExplain}>
-        <div className={`-mx-1 rounded-lg border-t border-bg-border px-1 pb-0.5 pt-2.5 transition-colors duration-700 ${isProfitFlashing ? "bg-accent-primary/10" : ""}`}>
+        <div className={`-mx-1 rounded-b-lg border-t border-bg-border px-1 pb-0.5 pt-2.5 transition-colors duration-700 ${isProfitFlashing ? "bg-accent-primary/10" : ""}`}>
           <div className="text-xs font-medium text-zinc-500">Margine pulito</div>
           <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <span
@@ -220,17 +235,18 @@ export default function PeriodTileCard({ view, index, adspay, onSelect, onOpenDe
         </div>
       </CalcExplainPopover>
 
-      <div className="space-y-1 rounded-xl bg-bg-hover/60 px-2.5 py-2 text-xs">
-        <FigureRow label="Costi" value={money(view.costs)} isStrong />
-        <FigureRow label="Ads" value={money(view.adSpend)} />
-        {costRows.map((row) => (
-          <FigureRow key={row.label} label={row.label} value={rowValue(row)} />
-        ))}
-        <FigureRow label={view.vatLabel} value={money(view.vat)} isDivided />
-        {isShown(payoutRow) && <FigureRow label={payoutRow.label} value={rowValue(payoutRow)} />}
+      <div className="flex flex-col gap-3">
+        <div className="-mx-1 space-y-1 border-t border-bg-border px-1 pt-2.5 text-xs">
+          <FigureRow label="Costi" value={money(view.costs)} isStrong />
+          <FigureRow label="Ads" value={money(view.adSpend)} />
+          {costRows.map((row) => (
+            <FigureRow key={row.label} label={row.label} value={rowValue(row)} />
+          ))}
+          <FigureRow label={view.vatLabel} value={money(view.vat)} isDivided />
+          {isShown(payoutRow) && <FigureRow label={payoutRow.label} value={rowValue(payoutRow)} />}
+        </div>
+        {adspay}
       </div>
-
-      {adspay}
 
       <span
         role="button"
